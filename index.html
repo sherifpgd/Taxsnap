@@ -621,7 +621,15 @@ html.dark .sync-local { background: rgba(148,163,184,.12) !important; color: #b8
                 <div class="text-[10px] font-bold text-slate-400 uppercase px-3 pt-4 pb-1 hidden md:block tracking-wider">Management & Tax</div>
                 <button onclick="switchTab('compliance')" class="sidebar-tab flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-full text-left" data-tab="compliance">
                     <i class="fa-solid fa-shield-halved w-5 text-emerald-600"></i>
-                    <span>Tax Compliance & Filings</span>
+                    <span>Filing &amp; Payment List</span>
+                </button>
+                <button onclick="switchTab('filingcal')" class="sidebar-tab flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-full text-left" data-tab="filingcal">
+                    <i class="fa-solid fa-calendar-days w-5 text-emerald-500"></i>
+                    <span>Filing Calendar</span>
+                </button>
+                <button onclick="switchTab('savedreports')" class="sidebar-tab flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-full text-left" data-tab="savedreports">
+                    <i class="fa-solid fa-folder-open w-5 text-violet-400"></i>
+                    <span>Saved Settlement Reports</span>
                 </button>
                 <button onclick="switchTab('receivables')" class="sidebar-tab flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-full text-left" data-tab="receivables">
                     <i class="fa-solid fa-wallet w-5 text-amber-600"></i>
@@ -1347,12 +1355,14 @@ html.dark .sync-local { background: rgba(148,163,184,.12) !important; color: #b8
             <div id="tab-compliance" class="tab-content space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Tax Compliance & Filing Master Report</h2>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Tax Filing &amp; Payment Master List</h2>
                         <p class="text-xs text-slate-500 dark:text-slate-400">Track VAT & Corporate Tax deadlines, payment status, and send WhatsApp notices</p>
                     </div>
                 </div>
 
                 <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap gap-4 items-center">
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="complianceSearch">Search</label><input id="complianceSearch" oninput="renderComplianceTable()" placeholder="Client or TRN..." class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs"></div>
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="compliancePayFilter">Payment</label><select id="compliancePayFilter" onchange="renderComplianceTable()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="">All</option><option value="with">With balance</option><option value="without">Without balance</option><option value="Unpaid">Unpaid</option><option value="Partial">Partly paid</option><option value="Paid">Paid</option></select></div>
                     <div>
                         <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Filter Tax Type</label>
                         <select id="complianceFilterType" onchange="renderComplianceTable()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none">
@@ -1386,33 +1396,7 @@ html.dark .sync-local { background: rgba(148,163,184,.12) !important; color: #b8
                 </div>
 
                 <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-calendar-days text-emerald-600 mr-1"></i> <span id="filingCalendarType">VAT</span> Filing Calendar</h3>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <select id="filingYear" aria-label="Calendar year" onchange="renderFilingCalendar()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none"></select>
-                            <button onclick="exportFilingCalendar()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition"><i class="fa-solid fa-file-excel mr-1"></i> Export Excel</button>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-                        <div class="filing-stat is-bad"><b id="filingStatOverdue">0</b>Overdue</div>
-                        <div class="filing-stat is-warn"><b id="filingStatDue">0</b>Waiting to file, not late</div>
-                        <div class="filing-stat"><b id="filingStatFiled">0</b><span id="filingStatFiledLabel">Filed</span></div>
-                        <div class="filing-stat"><b id="filingStatUpcoming">0</b><span id="filingStatUpcomingLabel">Not due yet</span></div>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="filing-grid w-full border-collapse text-xs">
-                            <thead><tr id="filingCalendarHead" class="text-[11px] font-bold text-slate-400 uppercase border-b border-slate-200 dark:border-slate-800"></tr></thead>
-                            <tbody id="filingCalendarBody"></tbody>
-                        </table>
-                    </div>
-                    <div class="filing-legend">
-                        <span><i class="fa-solid fa-circle-check text-emerald-600"></i>Filed</span><span><i class="fa-solid fa-circle-exclamation text-rose-600"></i>Overdue</span><span><i class="fa-solid fa-hourglass-half text-amber-600"></i>Due within 30 days</span><span><i class="fa-solid fa-circle text-sky-600"></i>Open, due later</span><span><i class="fa-solid fa-clock text-slate-400"></i>Period not ended</span><span><i class="fa-solid fa-minus text-slate-400"></i>Before tracking began</span>
-                    </div>
-                    <p class="text-[10px] text-slate-400">Columns show the month each tax period ends. VAT is due on the 28th of the following month; Corporate Tax by the end of the 9th month after the year end. Check any public-holiday extensions with the FTA. Select a cell to record or change a filing.</p>
-                </div>
-
-                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">All Clients Tax Filing & Payment Master List</h3>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">All Clients Tax Filing & Payment Master List <span id="complianceCount" class="ts-badge ts-badge-muted ml-1"></span></h3>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -1441,6 +1425,11 @@ html.dark .sync-local { background: rgba(148,163,184,.12) !important; color: #b8
                     </div>
                     <button onclick="exportReceivablesExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-md transition flex items-center gap-2"><i class="fa-solid fa-file-excel"></i> Export Excel</button>
                 </div>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap gap-4 items-end">
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="recvFilter">Show</label><select id="recvFilter" onchange="renderReceivablesTable()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="all">All clients</option><option value="with">With balance</option><option value="without">Without balance</option><option value="credit">In credit</option></select></div>
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="recvSearch">Search</label><input id="recvSearch" oninput="renderReceivablesTable()" placeholder="Client or TRN..." class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs"></div>
+                    <div class="text-[11px] text-slate-500 self-center" id="recvCount"></div>
+                </div>
 
                 <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                     <div class="overflow-x-auto">
@@ -1451,8 +1440,9 @@ html.dark .sync-local { background: rgba(148,163,184,.12) !important; color: #b8
                                     <th class="p-3">Emirate</th>
                                     <th class="p-3 text-right">Total Billing Due</th>
                                     <th class="p-3 text-right">Paid Amount</th>
+                                    <th class="p-3 text-right">Discount / VAT paid by client</th>
                                     <th class="p-3 text-right">Balance Receivable</th>
-                                    <th class="p-3 text-center">Payment Status</th>
+                                    <th class="p-3 text-center">Status &amp; Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="receivablesTableBody" class="text-xs divide-y divide-slate-100 dark:divide-slate-800/60"></tbody>
@@ -1945,6 +1935,77 @@ html.dark .sync-local { background: rgba(148,163,184,.12) !important; color: #b8
                             <tbody id="loginsBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
                         </table>
                     </div>
+                </div>
+            </div>
+            <!-- Filing Calendar Tab (split from Tax Compliance) -->
+            <div id="tab-filingcal" class="tab-content space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Tax Filing Calendar</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Every client's VAT or Corporate Tax returns for the year. Click a square to record a filing</p>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap gap-4 items-end">
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="filingCalType">Tax type</label><select id="filingCalType" onchange="renderFilingCalendar()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="vat">VAT Return</option><option value="ct">Corporate Tax</option></select></div>
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="filingCalState">Show clients</label><select id="filingCalState" onchange="renderFilingCalendar()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="">All</option><option value="overdue">With an overdue return</option><option value="open">With any unfiled return</option><option value="clear">All filed / nothing due</option></select></div>
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="filingCalSearch">Search</label><input id="filingCalSearch" oninput="renderFilingCalendar()" placeholder="Client name..." class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs"></div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white"><i class="fa-solid fa-calendar-days text-emerald-600 mr-1"></i> <span id="filingCalendarType">VAT</span> Filing Calendar</h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="filingYear" aria-label="Calendar year" onchange="renderFilingCalendar()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none"></select>
+                            <button onclick="exportFilingCalendar()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition"><i class="fa-solid fa-file-excel mr-1"></i> Export Excel</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        <div class="filing-stat is-bad"><b id="filingStatOverdue">0</b>Overdue</div>
+                        <div class="filing-stat is-warn"><b id="filingStatDue">0</b>Waiting to file, not late</div>
+                        <div class="filing-stat"><b id="filingStatFiled">0</b><span id="filingStatFiledLabel">Filed</span></div>
+                        <div class="filing-stat"><b id="filingStatUpcoming">0</b><span id="filingStatUpcomingLabel">Not due yet</span></div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="filing-grid w-full border-collapse text-xs">
+                            <thead><tr id="filingCalendarHead" class="text-[11px] font-bold text-slate-400 uppercase border-b border-slate-200 dark:border-slate-800"></tr></thead>
+                            <tbody id="filingCalendarBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="filing-legend">
+                        <span><i class="fa-solid fa-circle-check text-emerald-600"></i>Filed</span><span><i class="fa-solid fa-circle-exclamation text-rose-600"></i>Overdue</span><span><i class="fa-solid fa-hourglass-half text-amber-600"></i>Due within 30 days</span><span><i class="fa-solid fa-circle text-sky-600"></i>Open, due later</span><span><i class="fa-solid fa-clock text-slate-400"></i>Period not ended</span><span><i class="fa-solid fa-minus text-slate-400"></i>Before tracking began</span>
+                    </div>
+                    <p class="text-[10px] text-slate-400">Columns show the month each tax period ends. VAT is due on the 28th of the following month; Corporate Tax by the end of the 9th month after the year end. Check any public-holiday extensions with the FTA. Select a cell to record or change a filing.</p>
+                </div>
+            </div>
+            <!-- Saved Settlement Reports Tab -->
+            <div id="tab-savedreports" class="tab-content space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Saved Settlement Reports</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Every saved VAT settlement for all clients, with the same actions as on the settlement screen</p>
+                    </div>
+                    <button type="button" onclick="savedReportsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-md transition flex items-center gap-2"><i class="fa-solid fa-file-excel"></i> Export Excel</button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="filing-stat is-info"><b id="srStatCount">0</b>Reports shown</div>
+                    <div class="filing-stat"><b id="srStatVat">0.00</b>Net VAT (as whole)</div>
+                    <div class="filing-stat is-ok"><b id="srStatDue">0.00</b>Total amount due</div>
+                    <div class="filing-stat is-warn"><b id="srStatUnpaid">0</b>VAT not yet paid to FTA</div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap gap-4 items-end">
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="srClient">Client</label><select id="srClient" onchange="renderSavedReports()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="">All clients</option></select></div>
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="srDateBy">Date by</label><select id="srDateBy" onchange="renderSavedReports()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="saved">Date saved</option><option value="period">Tax period</option></select></div>
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="srFrom">From</label><input type="date" id="srFrom" onchange="renderSavedReports()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"></div>
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="srTo">To</label><input type="date" id="srTo" onchange="renderSavedReports()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"></div>
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="srVat">VAT status</label><select id="srVat" onchange="renderSavedReports()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="">All</option><option value="unpaid">VAT not paid to FTA</option><option value="paid">VAT paid to FTA</option><option value="client">Paid directly by client</option><option value="credit">VAT credit</option></select></div>
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="srPayer">VAT paid by</label><select id="srPayer" onchange="renderSavedReports()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="">Anyone</option><option value="me">Me (billed to client)</option><option value="customer">Customer directly</option></select></div>
+                    <button type="button" onclick="clearSavedReportFilters()" class="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 px-3 py-1.5 rounded-xl text-xs font-semibold">Clear</button>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 dark:bg-slate-800/50 text-slate-500 uppercase text-[10px] font-bold"><tr><th class="p-3">Saved</th><th class="p-3">Client</th><th class="p-3">Tax period</th><th class="p-3">VAT by</th><th class="p-3 text-right">Prev. balance</th><th class="p-3 text-right">Net VAT (whole)</th><th class="p-3 text-right">Total due</th><th class="p-3 text-center">Actions</th></tr></thead>
+                        <tbody id="savedReportsBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        <tfoot id="savedReportsFoot" class="font-bold text-xs"></tfoot>
+                    </table>
                 </div>
             </div>
         </main>
@@ -3675,7 +3736,7 @@ function toggleVatPaid(id) {
     const r = window.savedSettlements.find(x => x.id === id); if (!r) return;
     r.vatPaidToFta = !r.vatPaidToFta;
     Audit.log(r.vatPaidToFta ? 'Marked VAT paid to FTA' : 'Marked VAT not paid', `${r.clientName} ${Dates.periodLabel(r.from, r.to)}`, r.clientName);
-    commit(); renderVatSettlementReport();
+    commit(); renderVatSettlementReport(); if (activeTab() !== 'vatsettlement') App.renderActive();
     UI.toast(r.vatPaidToFta ? 'Marked as paid to the FTA. It no longer carries into the next report.' : 'Marked as not paid. It carries into the next report.');
 }
 function addRcEntry(kind) {
@@ -3794,10 +3855,71 @@ function renderSavedSettlements() {
     const list = (window.savedSettlements || []).filter(r => r.clientName === window.activeClient);
     UI.paged('settlements', tbody, list, r => `<tr data-row="${esc(r.id)}" class="${r.id === window.editingSettlementId ? 'bg-amber-50 dark:bg-amber-950/20' : ''}">
         <td class="p-3 font-mono">${esc((r.savedAt || '').slice(0, 10))}</td>
-        <td class="p-3 font-mono">${esc((r.from || 'Start') + ' to ' + (r.to || 'Present'))}${settlementIsStale(r) ? '<span class="ts-badge ts-badge-warn ml-1" title="Invoices in this period changed after the report was saved. Open it and update to refresh the figures.">Invoices changed</span>' : ''}${Money.num(r.netVatWhole) > 0 ? `<button type="button" data-action="vat-paid" data-id="${esc(r.id)}" class="ts-badge ${r.vatPaidToFta ? 'ts-badge-ok' : 'ts-badge-warn'} ml-1" title="Click to change. Unpaid VAT carries into the next report as previous balance.">${r.vatPaidToFta ? 'VAT paid to FTA' : 'VAT not paid'}</button>` : Money.num(r.netVatWhole) < 0 ? '<span class="ts-badge ts-badge-info ml-1" title="Carries into the next report as a credit">VAT credit</span>' : ''}</td>
+        <td class="p-3 font-mono">${esc((r.from || 'Start') + ' to ' + (r.to || 'Present'))}${settlementIsStale(r) ? '<span class="ts-badge ts-badge-warn ml-1" title="Invoices in this period changed after the report was saved. Open it and update to refresh the figures.">Invoices changed</span>' : ''}${settlementVatBadge(r)}</td>
         <td class="p-3"><span class="ts-badge ${r.vatPayer === 'me' ? 'ts-badge-ok' : 'ts-badge-info'}">${r.vatPayer === 'me' ? 'Me' : 'Customer'}</span></td>
         <td class="p-3 text-right font-mono text-amber-600">${Money.fmt(r.prevBal)}</td><td class="p-3 text-right font-mono">${Money.fmt(r.netVatWhole)}</td><td class="p-3 text-right font-mono font-bold">${Money.aed(r.totalAmountDue)}</td>
-        <td class="p-3 text-center whitespace-nowrap">${actionBtn('view-settlement', r.id, 'eye', 'View', 'emerald')}${actionBtn('return-file', r.id, 'folder-open', 'VAT return file (cover, reports, attachments)', 'slate')}${actionBtn('print-settlement', r.id, 'language', 'Print English / Arabic', 'slate')}${r.feeInvoiceId ? '' : actionBtn('fee-from-settlement', r.id, 'file-invoice', 'Create fee invoice', 'indigo')}${actionBtn('edit-settlement', r.id, 'pen', 'Edit', 'sky')}${actionBtn('delete-settlement', r.id, 'trash', 'Delete', 'rose')}</td></tr>`, 7, 'No saved reports for this client yet.');
+        <td class="p-3 text-center whitespace-nowrap">${settlementActions(r)}</td></tr>`, 7, 'No saved reports for this client yet.');
+}
+/** Every action a saved report has, shared by the settlement screen and the Saved Settlement Reports page. */
+function settlementActions(r) {
+    const vatOpen = r.vatPayer === 'me' && Money.num(r.netVatWhole) > 0 && !r.clientPaidVatId;
+    return actionBtn('view-settlement', r.id, 'eye', 'View', 'emerald') + actionBtn('settlement-pdf', r.id, 'file-pdf', 'Settlement PDF', 'rose')
+        + actionBtn('return-file', r.id, 'folder-open', 'VAT return file (cover, reports, attachments)', 'slate') + actionBtn('print-settlement', r.id, 'language', 'Print English / Arabic', 'slate')
+        + (r.feeInvoiceId ? '' : actionBtn('fee-from-settlement', r.id, 'file-invoice', 'Create fee invoice', 'indigo'))
+        + (vatOpen ? actionBtn('settlement-client-vat', r.id, 'building-columns', 'VAT paid directly by client', 'sky') : '')
+        + actionBtn('edit-settlement', r.id, 'pen', 'Edit', 'sky') + actionBtn('delete-settlement', r.id, 'trash', 'Delete', 'rose');
+}
+/** VAT status badge of a saved report (click to toggle paid / not paid). */
+function settlementVatBadge(r) {
+    const w = Money.num(r.netVatWhole);
+    if (r.clientPaidVatId) return '<span class="ts-badge ts-badge-info ml-1" title="The client paid this VAT to the FTA directly">VAT paid by client</span>';
+    if (w > 0) return `<button type="button" data-action="vat-paid" data-id="${esc(r.id)}" class="ts-badge ${r.vatPaidToFta ? 'ts-badge-ok' : 'ts-badge-warn'} ml-1" title="Click to change. Unpaid VAT carries into the next report as previous balance.">${r.vatPaidToFta ? 'VAT paid to FTA' : 'VAT not paid'}</button>`;
+    return w < 0 ? '<span class="ts-badge ts-badge-info ml-1" title="Carries into the next report as a credit">VAT credit</span>' : '';
+}
+
+/* Saved Settlement Reports: all clients, with date filters and the full set of actions */
+function savedReportRows() {
+    const cl = val('srClient'), by = val('srDateBy') || 'saved', from = val('srFrom'), to = val('srTo'), vs = val('srVat'), payer = val('srPayer');
+    const endOf = v => !v ? '' : v.length === 7 ? `${v}-31` : v, startOf = v => !v ? '' : v.length === 7 ? `${v}-01` : v;
+    return (window.savedSettlements || []).filter(r => {
+        if (cl && r.clientName !== cl) return false;
+        if (payer && (r.vatPayer || 'me') !== payer) return false;
+        if (from || to) {
+            if (by === 'saved') { const d = (r.savedAt || '').slice(0, 10); if (!d || (from && d < from) || (to && d > to)) return false; }
+            else { const a = startOf(r.from), b = endOf(r.to); if ((from && b && b < from) || (to && a && a > to) || (!a && !b)) return false; }
+        }
+        const w = Money.num(r.netVatWhole);
+        if (vs === 'unpaid' && !(w > 0 && !r.vatPaidToFta)) return false;
+        if (vs === 'paid' && !(w > 0 && r.vatPaidToFta)) return false;
+        if (vs === 'client' && !r.clientPaidVatId) return false;
+        if (vs === 'credit' && !(w < 0)) return false;
+        return true;
+    }).sort((a, b) => (b.savedAt || '').localeCompare(a.savedAt || ''));
+}
+function renderSavedReports() {
+    const body = $('savedReportsBody'); if (!body) return;
+    const sel = $('srClient');
+    if (sel) { const cur = sel.value, names = [...new Set((window.savedSettlements || []).map(r => r.clientName))].sort(); sel.innerHTML = '<option value="">All clients</option>' + names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join(''); sel.value = names.includes(cur) ? cur : ''; }
+    const rows = savedReportRows();
+    setText('srStatCount', rows.length);
+    setText('srStatVat', Money.fmt(Money.sum(rows, r => r.netVatWhole)));
+    setText('srStatDue', Money.fmt(Money.sum(rows, r => r.totalAmountDue)));
+    setText('srStatUnpaid', rows.filter(r => Money.num(r.netVatWhole) > 0 && !r.vatPaidToFta).length);
+    UI.paged('savedreports', body, rows, r => `<tr data-row="${esc(r.id)}">
+        <td class="p-3 font-mono">${esc((r.savedAt || '').slice(0, 10))}</td>
+        <td class="p-3 font-bold">${esc(r.clientName)}</td>
+        <td class="p-3 font-mono">${esc((r.from || 'Start') + ' to ' + (r.to || 'Present'))}${settlementIsStale(r) ? '<span class="ts-badge ts-badge-warn ml-1" title="Invoices in this period changed after the report was saved.">Invoices changed</span>' : ''}${settlementVatBadge(r)}</td>
+        <td class="p-3"><span class="ts-badge ${r.vatPayer === 'me' ? 'ts-badge-ok' : 'ts-badge-info'}">${r.vatPayer === 'me' ? 'Me' : 'Customer'}</span></td>
+        <td class="p-3 text-right font-mono text-amber-600">${Money.fmt(r.prevBal)}</td><td class="p-3 text-right font-mono">${Money.fmt(r.netVatWhole)}</td><td class="p-3 text-right font-mono font-bold">${Money.aed(r.totalAmountDue)}</td>
+        <td class="p-3 text-center whitespace-nowrap">${settlementActions(r)}</td></tr>`, 8, (window.savedSettlements || []).length ? 'No saved reports match these filters.' : 'No saved settlement reports yet.');
+    const foot = $('savedReportsFoot');
+    if (foot) foot.innerHTML = rows.length ? `<tr><td colspan="4" class="p-3 text-right uppercase">Totals (${rows.length}):</td><td class="p-3 text-right font-mono">${Money.fmt(Money.sum(rows, r => r.prevBal))}</td><td class="p-3 text-right font-mono">${Money.fmt(Money.sum(rows, r => r.netVatWhole))}</td><td class="p-3 text-right font-mono">${Money.aed(Money.sum(rows, r => r.totalAmountDue))}</td><td></td></tr>` : '';
+}
+function clearSavedReportFilters() { ['srClient', 'srFrom', 'srTo', 'srVat', 'srPayer'].forEach(id => setVal(id, '')); setVal('srDateBy', 'saved'); renderSavedReports(); }
+function savedReportsExcel() {
+    const rows = savedReportRows().map(r => { const x = settlementRc(r); return [(r.savedAt || '').slice(0, 10), r.clientName, r.from || '', r.to || '', r.vatPayer === 'me' ? 'Me' : 'Customer', Money.num(r.salesVat), Money.num(r.expensesVat), Money.num(x.importsTotalVat), Money.num(x.rcTotalVat), Money.num(r.netVatPeriod), Money.num(r.prevBal), Money.num(r.netVatWhole), Money.num(r.totalAmountDue), r.clientPaidVatId ? 'Paid by client' : Money.num(r.netVatWhole) > 0 ? (r.vatPaidToFta ? 'Paid' : 'Not paid') : '']; });
+    Excel.write('TaxSnap_Saved_Settlements', 'Saved Settlements', [{ h: 'Saved', w: 12 }, { h: 'Client', w: 32 }, { h: 'From', w: 11 }, { h: 'To', w: 11 }, { h: 'VAT by', w: 10 }, { h: 'Output VAT', w: 13, money: true }, { h: 'Input VAT', w: 13, money: true }, { h: 'Import VAT', w: 12, money: true }, { h: 'Reverse charge VAT', w: 14, money: true }, { h: 'Net VAT period', w: 14, money: true }, { h: 'Previous balance', w: 14, money: true }, { h: 'Net VAT whole', w: 14, money: true }, { h: 'Total due', w: 14, money: true }, { h: 'VAT to FTA', w: 13 }], rows,
+        ['TOTAL', '', '', '', '', ...[5, 6, 7, 8, 9, 10, 11, 12].map(i => Money.sum(rows, r => r[i])), '']);
 }
 function editSettlement(id) {
     const r = window.savedSettlements.find(x => x.id === id); if (!r) return;
@@ -3822,7 +3944,7 @@ function deleteSettlement(id) {
     const idx = window.savedSettlements.findIndex(r => r.id === id); if (idx < 0) return;
     const [row] = window.savedSettlements.splice(idx, 1);
     if (window.editingSettlementId === id) cancelSettlementEdit(true);
-    commit(); renderSavedSettlements();
+    commit(); renderSavedSettlements(); if (activeTab() !== 'vatsettlement') App.renderActive();
     UI.toast('Report deleted and removed from Balance Receivables.', { type: 'info', action: { label: 'Undo', fn: () => { window.savedSettlements.splice(idx, 0, row); commit(); App.refresh(); } } });
 }
 function viewSettlement(id) {
@@ -4270,9 +4392,18 @@ const Filing = {
     /** Year grid: one row per client, one column per month the period ends in. */
     render() {
         const body = $('filingCalendarBody'), sel = $('filingYear'); if (!body || !sel) return;
-        const today = Dates.today(), thisYear = Number(today.slice(0, 4)), type = val('complianceFilterType') === 'ct' ? 'CT' : 'VAT';
-        const clients = State.activeClients().filter(c => type === 'VAT' || c.ctEligible === 'Yes');
-        const firstYear = Math.min(thisYear, ...clients.map(c => Number(((c.filingStart || {})[type] || today).slice(0, 4))));
+        const today = Dates.today(), thisYear = Number(today.slice(0, 4)), type = val('filingCalType') === 'ct' ? 'CT' : 'VAT';
+        const allTyped = State.activeClients().filter(c => type === 'VAT' || c.ctEligible === 'Yes');
+        const q = (val('filingCalSearch') || '').toLowerCase().trim(), st = val('filingCalState');
+        const clients = allTyped.filter(c => {
+            if (q && !c.name.toLowerCase().includes(q)) return false;
+            if (!st) return true;
+            const open = Filing.open(c, type, today);
+            if (st === 'overdue') return open.some(ym => Filing.state(c, type, ym, today) === 'overdue');
+            if (st === 'open') return open.length > 0;
+            return open.length === 0;
+        });
+        const firstYear = Math.min(thisYear, ...allTyped.map(c => Number(((c.filingStart || {})[type] || today).slice(0, 4))));
         const wanted = sel.value || String(thisYear), years = []; for (let y = thisYear + 1; y >= firstYear; y--) years.push(y);
         sel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
         sel.value = years.includes(Number(wanted)) ? wanted : String(thisYear);
@@ -4297,7 +4428,7 @@ const Filing = {
         }).join('')}</tr>`, 13, 'No clients for this tax type.');
     },
     exportExcel() {
-        const year = val('filingYear'), type = val('complianceFilterType') === 'ct' ? 'CT' : 'VAT', rows = [];
+        const year = val('filingYear'), type = val('filingCalType') === 'ct' ? 'CT' : 'VAT', rows = [];
         State.activeClients().filter(c => type === 'VAT' || c.ctEligible === 'Yes').forEach(c => Filing.list(c, type, `${year}-01`, `${year}-12`).forEach(ym => {
             const rec = Filing.rec(c, type, ym) || {};
             rows.push([c.name, c.trn || '', Filing.label(c, type, ym), Filing.due(type, ym), Filing.STATE[Filing.state(c, type, ym)][0], rec.date || '', rec.ref || '']);
@@ -4739,7 +4870,9 @@ document.addEventListener('change', e => {
 
 
 /* ---------- 11e. Billing: payment ledger, fee invoices, statements, bank import, receipts ---------- */
-const PAY_METHODS = ['Bank transfer', 'Cash', 'Cheque', 'Card', 'Opening balance', 'Other'];
+const PAY_METHODS = ['Bank transfer', 'Cash', 'Cheque', 'Card', 'Opening balance', 'Other', 'Discount', 'VAT paid by client to FTA'];
+/** Ledger entries that reduce a balance without money reaching you. */
+const CREDIT_METHODS = { discount: 'Discount', clientVat: 'VAT paid by client to FTA' };
 const Billing = {
     /** Amounts already billed in an earlier report can be excluded so they are not counted twice. */
     /** VAT carried in from an earlier report that already billed it (automatic since v7; "already billed" tick for older reports). */
@@ -4757,6 +4890,58 @@ const Billing = {
     payments: name => window.paymentLedger.filter(p => p.clientName === name).sort((a, b) => (a.date || '0000').localeCompare(b.date || '0000')),
     paid: name => Money.sum(Billing.payments(name), p => p.amount),
     balance: name => Money.round(Billing.billedFor(name) - Billing.paid(name)),
+    discounts: name => Money.sum(Billing.payments(name).filter(p => p.method === CREDIT_METHODS.discount), p => p.amount),
+    clientVat: name => Money.sum(Billing.payments(name).filter(p => p.method === CREDIT_METHODS.clientVat), p => p.amount),
+    cashPaid: name => Money.sum(Billing.payments(name).filter(p => !Object.values(CREDIT_METHODS).includes(p.method)), p => p.amount),
+    /** Discount on a client's balance: a fixed amount or a percentage of the current balance. */
+    async giveDiscount(name) {
+        const bal = Billing.balance(name);
+        const r = await UI.dialog({ title: 'Give a discount', wide: true,
+            html: `<p class="text-xs">${esc(name)}: current balance <b>${Money.aed(bal)}</b></p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                <label class="text-xs font-semibold">Discount as<select id="dscKind" class="ts-input mt-1"><option value="amt">Amount (AED)</option><option value="pct">Percent of balance</option></select></label>
+                <label class="text-xs font-semibold">Value<input type="number" step="0.01" min="0" id="dscVal" class="ts-input mt-1"></label>
+                <label class="text-xs font-semibold">Date<input type="date" id="dscDate" class="ts-input mt-1" value="${Dates.today()}"></label>
+                <label class="text-xs font-semibold">Reason<input id="dscNote" class="ts-input mt-1" placeholder="e.g. loyalty, round-off"></label></div>`,
+            read: root => ({ kind: root.querySelector('#dscKind').value, v: root.querySelector('#dscVal').value, date: root.querySelector('#dscDate').value, note: root.querySelector('#dscNote').value.trim() }),
+            buttons: [{ label: 'Cancel', value: null }, { label: 'Save discount', value: 'ok', variant: 'primary' }] });
+        if (!r) return;
+        const v = Money.parse(r.data.v);
+        if (!v || v <= 0) return UI.toast('Enter a discount greater than zero.', { type: 'error' });
+        const amount = r.data.kind === 'pct' ? Money.round(Math.max(0, bal) * Math.min(v, 100) / 100) : Money.round(v);
+        if (!amount) return UI.toast('The balance is zero, so a percentage discount gives nothing.', { type: 'warn' });
+        const p = { id: uid('pay'), clientName: name, date: Dates.normalize(r.data.date) || Dates.today(), amount: Money.str(amount), method: CREDIT_METHODS.discount, ref: r.data.kind === 'pct' ? `${v}%` : '', note: r.data.note };
+        window.paymentLedger.push(p); Billing.sync(name);
+        Audit.log('Gave discount', Money.aed(amount), name);
+        commit(); App.refresh();
+        UI.toast(`Discount of ${Money.aed(amount)} saved. Balance now ${Money.aed(Billing.balance(name))}.`, { action: { label: 'Undo', fn: () => Billing.deletePayment(p.id) } });
+    },
+    /** VAT the client paid straight to the FTA (often later) comes off what they owe you, and the report is marked VAT paid. */
+    async clientPaidVat(name, settlementId) {
+        const reports = (window.savedSettlements || []).filter(r => r.clientName === name && r.vatPayer === 'me' && Money.num(r.netVatWhole) > 0 && !r.clientPaidVatId)
+            .map(r => ({ r, vat: Money.round(Money.num(r.netVatWhole) - Billing.carriedVat(r)) })).filter(x => x.vat > 0);
+        if (!reports.length) return UI.toast('No saved report for this client has VAT billed to them that is still open.', { type: 'info', duration: 6000 });
+        const pick = reports.find(x => x.r.id === settlementId) || reports[0];
+        const r = await UI.dialog({ title: 'VAT paid directly by client', wide: true,
+            html: `<p class="text-xs">The client paid this VAT to the FTA themselves, so it comes off what they owe you. The report is marked VAT paid.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                <label class="text-xs font-semibold sm:col-span-2">Settlement report<select id="cvRep" class="ts-input mt-1">${reports.map(x => `<option value="${esc(x.r.id)}" data-vat="${x.vat}" ${x === pick ? 'selected' : ''}>${esc(Dates.periodLabel(x.r.from, x.r.to))}: VAT ${Money.fmt(x.vat)}</option>`).join('')}</select></label>
+                <label class="text-xs font-semibold">Amount paid by client (AED)<input type="number" step="0.01" min="0" id="cvAmt" class="ts-input mt-1" value="${Money.str(pick.vat)}"></label>
+                <label class="text-xs font-semibold">Date paid<input type="date" id="cvDate" class="ts-input mt-1" value="${Dates.today()}"></label>
+                <label class="text-xs font-semibold sm:col-span-2">FTA payment reference<input id="cvRef" class="ts-input mt-1" placeholder="Optional"></label></div>`,
+            read: root => ({ id: root.querySelector('#cvRep').value, amt: root.querySelector('#cvAmt').value, date: root.querySelector('#cvDate').value, ref: root.querySelector('#cvRef').value.trim() }),
+            buttons: [{ label: 'Cancel', value: null }, { label: 'Save', value: 'ok', variant: 'primary' }] });
+        if (!r) return;
+        const rep = window.savedSettlements.find(x => x.id === r.data.id), amount = Money.parse(r.data.amt);
+        if (!rep || !amount || amount <= 0) return UI.toast('Enter the amount the client paid.', { type: 'error' });
+        const p = { id: uid('pay'), clientName: name, date: Dates.normalize(r.data.date) || Dates.today(), amount: Money.str(amount), method: CREDIT_METHODS.clientVat, ref: r.data.ref, note: `VAT for ${Dates.periodLabel(rep.from, rep.to)}`, settlementId: rep.id };
+        window.paymentLedger.push(p);
+        rep.clientPaidVatId = p.id; rep.vatPaidToFta = true;
+        Billing.sync(name);
+        Audit.log('VAT paid directly by client', `${Money.aed(amount)} ${Dates.periodLabel(rep.from, rep.to)}`, name);
+        commit(); App.refresh();
+        UI.toast(`${Money.aed(amount)} recorded as paid by the client to the FTA. Balance now ${Money.aed(Billing.balance(name))}.`, { action: { label: 'Undo', fn: () => Billing.deletePayment(p.id) } });
+    },
     /** Payments settle the oldest bills first, which gives each bill a status without manual allocation. */
     allocate(name) {
         let pool = Money.cents(Billing.paid(name));
@@ -4776,7 +4961,7 @@ const Billing = {
                 <label class="text-xs font-semibold">Client<select id="payClient" class="ts-input mt-1">${clients.map(c => `<option value="${esc(c.name)}" ${c.name === (name || window.activeClient) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
                 <label class="text-xs font-semibold">Date received<input type="date" id="payDate" class="ts-input mt-1" value="${esc(preset.date || Dates.today())}"></label>
                 <label class="text-xs font-semibold">Amount (AED)<input type="number" step="0.01" min="0" id="payAmount" class="ts-input mt-1" value="${esc(preset.amount || '')}"></label>
-                <label class="text-xs font-semibold">Method<select id="payMethod" class="ts-input mt-1">${PAY_METHODS.filter(m => m !== 'Opening balance').map(m => `<option>${m}</option>`).join('')}</select></label>
+                <label class="text-xs font-semibold">Method<select id="payMethod" class="ts-input mt-1">${PAY_METHODS.filter(m => m !== 'Opening balance' && !Object.values(CREDIT_METHODS).includes(m)).map(m => `<option>${m}</option>`).join('')}</select></label>
                 <label class="text-xs font-semibold">Reference<input id="payRef" class="ts-input mt-1" value="${esc(preset.ref || '')}" placeholder="Cheque or transfer number"></label>
                 <label class="text-xs font-semibold">Note<input id="payNote" class="ts-input mt-1"></label></div>
                 <p class="mt-2 text-[11px]">Current balance: <b id="payBal"></b></p>`,
@@ -4796,6 +4981,8 @@ const Billing = {
     deletePayment(id) {
         const i = window.paymentLedger.findIndex(p => p.id === id); if (i < 0) return;
         const [p] = window.paymentLedger.splice(i, 1);
+        const rep = p.settlementId && (window.savedSettlements || []).find(r => r.id === p.settlementId && r.clientPaidVatId === p.id);
+        if (rep) { rep.clientPaidVatId = ''; rep.vatPaidToFta = false; }
         Billing.sync(p.clientName); Audit.log('Deleted payment', Money.aed(p.amount), p.clientName); commit(); App.refresh();
         UI.toast(`Payment of ${Money.aed(p.amount)} deleted.`, { type: 'info', action: { label: 'Undo', fn: () => { window.paymentLedger.splice(i, 0, p); Billing.sync(p.clientName); commit(); App.refresh(); } } });
     },
@@ -4810,7 +4997,7 @@ const Billing = {
     statementRows(name) {
         const rows = [];
         Billing.docs(name).forEach(d => rows.push({ date: d.date, desc: d.label, debit: d.amount, credit: 0 }));
-        Billing.payments(name).forEach(p => rows.push({ date: p.date, desc: `Payment ${p.method}${p.ref ? ' ' + p.ref : ''}`, debit: 0, credit: Money.num(p.amount) }));
+        Billing.payments(name).forEach(p => rows.push({ date: p.date, desc: p.method === CREDIT_METHODS.discount ? `Discount${p.ref ? ' ' + p.ref : ''}${p.note ? ' (' + p.note + ')' : ''}` : p.method === CREDIT_METHODS.clientVat ? `VAT paid directly by client to FTA${p.note ? ', ' + p.note.replace(/^VAT for /, '') : ''}${p.ref ? ' ' + p.ref : ''}` : `Payment ${p.method}${p.ref ? ' ' + p.ref : ''}`, debit: 0, credit: Money.num(p.amount) }));
         rows.sort((a, b) => (a.date || '0000').localeCompare(b.date || '0000'));
         let bal = 0; rows.forEach(r => { bal = Money.round(bal + r.debit - r.credit); r.balance = bal; });
         return rows;
@@ -5865,11 +6052,11 @@ const TUTORIAL = [
         intro: 'This screen lays out every box of the FTA VAT return (Form 201) from the invoices, so you can copy the figures into the FTA portal.',
         steps: ['Choose the period with From and To.', 'Standard-rated sales appear in the box for the client\'s emirate, with credit notes in the adjustment column.', 'Zero-rated, exempt, reverse-charge and import figures come from the VAT categories you chose when entering invoices.', 'Box 14 is the VAT payable or refundable. Export a PDF or print it for your file.'],
         tip: 'This is a working paper to prepare the return. You still submit the return on the FTA portal.' },
-    { id: 'calendar', icon: 'fa-calendar-days', title: 'Filing calendar and reminders', img: '07-compliance', tab: 'compliance', target: '#filingCalendarBody', show: 'Each coloured square is one return. Click one to record it.',
+    { id: 'calendar', icon: 'fa-calendar-days', title: 'Filing calendar and reminders', img: '07-compliance', tab: 'filingcal', target: '#filingCalendarBody', show: 'Each coloured square is one return. Click one to record it.',
         intro: 'The calendar shows every client\'s returns for the year, so you can see what is filed, due or late at a glance.',
         steps: ['Each square is one tax period, placed in the month the period ends. Green = filed, red = overdue, amber = due within 30 days, grey = not ended yet.', 'Use the filters to show only overdue clients, those due soon, or a particular filing month.', 'In the list below, <b>Mark filed</b> records today\'s filing in one click, with Undo.', 'Press <b>Message these clients</b> to send WhatsApp reminders to everyone in the filtered list.'],
         tip: 'Switch Filter Tax Type to Corporate Tax to see Corporate Tax returns instead.' },
-    { id: 'filing', icon: 'fa-file-circle-check', title: 'Record a filed return', img: '08-filing-dialog', tab: 'compliance', target: '#filingCalendarBody .filing-chip', show: 'Click any square to open the filing.',
+    { id: 'filing', icon: 'fa-file-circle-check', title: 'Record a filed return', img: '08-filing-dialog', tab: 'filingcal', target: '#filingCalendarBody .filing-chip', show: 'Click any square to open the filing.',
         intro: 'Open any return to record it as filed, track documents, or see an estimated late penalty.',
         steps: ['Click a square in the calendar (or the status badge in the list).', 'Tick the documents you have received. <b>Request missing documents</b> sends the list to the client on WhatsApp.', 'Enter the date filed and, optionally, the FTA reference. Press <b>Mark as filed</b>.', 'Leave <b>Lock this period\'s invoices</b> ticked, so invoices in a filed period cannot be changed by accident. To change them later, choose Unlock and give a reason.'],
         tip: 'Overdue returns show an estimated penalty. Check the rates against the FTA in Workflow Settings.' },
@@ -6023,6 +6210,14 @@ function renderComplianceTable() {
         if (month === 'current') return f.state === 'overdue' || f.state === 'due';
         if (month !== 'all') return isCt ? MONTHS[Number(f.due.slice(5, 7)) - 1] === month : Compliance.filesIn(c, month);
         return true;
+    }).filter(({ c }) => {
+        const pf = val('compliancePayFilter'), q = (val('complianceSearch') || '').toLowerCase().trim();
+        if (q && !(c.name + ' ' + (c.trn || '')).toLowerCase().includes(q)) return false;
+        if (!pf) return true;
+        const billed = Billing.billedFor(c.name), paid = Billing.paid(c.name), bal = Money.cents(billed - paid);
+        if (pf === 'with') return bal > 0;
+        if (pf === 'without') return bal === 0;
+        return (billed || paid) && Compliance.derive(paid, billed) === pf;
     }).sort((a, b) => (RANK[a.f.state] - RANK[b.f.state]) || a.f.due.localeCompare(b.f.due));
     Compliance.lastRows = rows.map(r => r.c);
     setText('complianceStatusHeader', isCt ? 'Corporate Tax Filing' : 'VAT Filing');
@@ -6040,7 +6235,7 @@ function renderComplianceTable() {
             <td class="p-3 text-center"><button type="button" data-action="whatsapp" data-id="${id}" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5 whitespace-nowrap"><i class="fa-brands fa-whatsapp"></i> Message</button></td>
             <td class="p-3 text-center whitespace-nowrap">${actionBtn('client-notes', c.id, 'note-sticky', `Notes (${(c.notes || []).length})`, 'amber')}${actionBtn('edit-client', c.id, 'pen', 'Edit', 'sky')}</td></tr>`;
     }, 7, month === 'all' ? 'No active clients yet.' : 'No clients match these filters.');
-    Filing.render();
+    setText('complianceCount', `${rows.length} client${rows.length === 1 ? '' : 's'}`);
 }
 const Phone = {
     /** wa.me needs the full international number with no + or leading zero. Local UAE mobiles get 971. */
@@ -6073,21 +6268,34 @@ function receivableRows() {
 }
 function renderReceivablesTable() {
     const tbody = $('receivablesTableBody'), tfoot = $('receivablesTableFooter'); if (!tbody || !tfoot) return;
-    const rows = receivableRows();
+    const f = val('recvFilter') || 'all', q = (val('recvSearch') || '').toLowerCase().trim();
+    const all = receivableRows();
+    const rows = all.filter(r => {
+        const b = Money.cents(r.balance);
+        if (f === 'with' && b <= 0) return false;
+        if (f === 'without' && b !== 0) return false;
+        if (f === 'credit' && b >= 0) return false;
+        return !q || (r.c.name + ' ' + (r.c.trn || '')).toLowerCase().includes(q);
+    });
+    setText('recvCount', `${rows.length} of ${all.length} clients`);
     UI.paged('receivables', tbody, rows, r => {
         const shown = Compliance.derive(r.paid, r.due), credit = r.balance < 0;
+        const cash = Billing.cashPaid(r.c.name), disc = Billing.discounts(r.c.name), cv = Billing.clientVat(r.c.name);
         return `<tr><td class="p-3 font-bold">${esc(r.c.name)}${r.c.disabled ? '<span class="ts-badge ts-badge-muted ml-1">Inactive</span>' : ''}${r.carried ? '<span class="ts-badge ts-badge-warn ml-1" title="More than one saved report includes a previous balance or previous filing charges that is not marked as already billed. Open the later report and tick the already-billed box if it was billed before.">Check carry-forward</span>' : ''}<span class="block text-[10px] text-slate-400 font-mono">TRN: ${esc(r.c.trn || '-')}</span></td>
-            <td class="p-3">${esc(r.c.emirate)}</td><td class="p-3 text-right font-mono font-bold">${Money.aed(r.due)}</td><td class="p-3 text-right font-mono text-emerald-600">${Money.aed(r.paid)}</td>
-            <td class="p-3 text-right font-mono font-bold ${credit ? 'text-sky-600' : 'text-rose-600'}">${credit ? Money.aed(-r.balance) + ' credit' : Money.aed(r.balance)}</td>
-            <td class="p-3 text-center whitespace-nowrap"><span class="ts-badge ${r.due || r.paid ? (shown === 'Paid' ? 'ts-badge-ok' : shown === 'Partial' ? 'ts-badge-warn' : 'ts-badge-bad') : 'ts-badge-muted'}">${r.due || r.paid ? esc(shown) : 'Nothing billed'}</span>${actionBtn('record-payment', r.c.id, 'plus', 'Record payment', 'emerald')}${actionBtn('statement-view', r.c.id, 'list', 'Statement', 'sky')}</td></tr>`;
-    }, 6, 'No clients to show.');
+            <td class="p-3">${esc(r.c.emirate)}</td><td class="p-3 text-right font-mono font-bold">${Money.aed(r.due)}</td><td class="p-3 text-right font-mono text-emerald-600">${Money.aed(cash)}</td>
+            <td class="p-3 text-right font-mono text-[11px]">${disc ? `<div class="text-amber-500" title="Discounts given">Disc. ${Money.fmt(disc)}</div>` : ''}${cv ? `<div class="text-sky-500" title="VAT the client paid straight to the FTA">VAT ${Money.fmt(cv)}</div>` : ''}${!disc && !cv ? '<span class="text-slate-400">-</span>' : ''}</td>
+            <td class="p-3 text-right font-mono font-bold ${credit ? 'text-sky-600' : r.balance > 0 ? 'text-rose-600' : 'text-emerald-600'}">${credit ? Money.aed(-r.balance) + ' credit' : Money.aed(r.balance)}</td>
+            <td class="p-3 text-center whitespace-nowrap"><span class="ts-badge ${r.due || r.paid ? (shown === 'Paid' ? 'ts-badge-ok' : shown === 'Partial' ? 'ts-badge-warn' : 'ts-badge-bad') : 'ts-badge-muted'}">${r.due || r.paid ? esc(shown) : 'Nothing billed'}</span>
+                ${actionBtn('record-payment', r.c.id, 'plus', 'Record payment', 'emerald')}${actionBtn('give-discount', r.c.id, 'percent', 'Give discount', 'amber')}${actionBtn('client-paid-vat', r.c.id, 'building-columns', 'VAT paid directly by client to FTA', 'sky')}${actionBtn('statement-view', r.c.id, 'list', 'Statement', 'sky')}${actionBtn('whatsapp', r.c.id, 'comment', 'Message', 'emerald')}</td></tr>`;
+    }, 7, f === 'all' && !q ? 'No clients to show.' : 'No clients match this filter.');
     const owed = rows.reduce((a, r) => a + Money.cents(Math.max(0, r.balance)), 0) / 100, credit = rows.reduce((a, r) => a + Money.cents(Math.max(0, -r.balance)), 0) / 100;
-    tfoot.innerHTML = `<tr><td colspan="2" class="p-3 text-right uppercase">Total Receivables Summary:</td><td class="p-3 text-right font-mono">${Money.aed(Money.sum(rows, r => r.due))}</td><td class="p-3 text-right font-mono text-emerald-600">${Money.aed(Money.sum(rows, r => r.paid))}</td><td class="p-3 text-right font-mono text-rose-600">${Money.aed(owed)}${credit ? `<span class="block text-sky-600 font-normal">${Money.aed(credit)} client credit</span>` : ''}</td><td></td></tr>`;
+    const sumBy = fn => Money.sum(rows, r => fn(r.c.name));
+    tfoot.innerHTML = `<tr><td colspan="2" class="p-3 text-right uppercase">Total Receivables Summary:</td><td class="p-3 text-right font-mono">${Money.aed(Money.sum(rows, r => r.due))}</td><td class="p-3 text-right font-mono text-emerald-600">${Money.aed(sumBy(Billing.cashPaid))}</td><td class="p-3 text-right font-mono text-[11px]">Disc. ${Money.fmt(sumBy(Billing.discounts))}<br>VAT ${Money.fmt(sumBy(Billing.clientVat))}</td><td class="p-3 text-right font-mono text-rose-600">${Money.aed(owed)}${credit ? `<span class="block text-sky-600 font-normal">${Money.aed(credit)} client credit</span>` : ''}</td><td></td></tr>`;
 }
 function receivablesExcel() {
-    const rows = receivableRows().map(r => [r.c.name, r.c.trn || '', r.c.emirate, r.due, r.paid, r.balance, Compliance.derive(r.paid, r.due)]);
-    Excel.write('TaxSnap_Balance_Receivables', 'Receivables', [{ h: 'Client', w: 34 }, { h: 'TRN', w: 18 }, { h: 'Emirate', w: 14 }, { h: 'Total Billing Due', w: 16, money: true }, { h: 'Paid', w: 14, money: true }, { h: 'Balance', w: 14, money: true }, { h: 'Status', w: 10 }], rows,
-        ['TOTAL', '', '', Money.sum(rows, r => r[3]), Money.sum(rows, r => r[4]), Money.sum(rows, r => r[5]), '']);
+    const rows = receivableRows().map(r => [r.c.name, r.c.trn || '', r.c.emirate, r.due, Billing.cashPaid(r.c.name), Billing.discounts(r.c.name), Billing.clientVat(r.c.name), r.balance, Compliance.derive(r.paid, r.due)]);
+    Excel.write('TaxSnap_Balance_Receivables', 'Receivables', [{ h: 'Client', w: 34 }, { h: 'TRN', w: 18 }, { h: 'Emirate', w: 14 }, { h: 'Total Billing Due', w: 16, money: true }, { h: 'Paid', w: 14, money: true }, { h: 'Discount', w: 12, money: true }, { h: 'VAT paid by client', w: 16, money: true }, { h: 'Balance', w: 14, money: true }, { h: 'Status', w: 10 }], rows,
+        ['TOTAL', '', '', Money.sum(rows, r => r[3]), Money.sum(rows, r => r[4]), Money.sum(rows, r => r[5]), Money.sum(rows, r => r[6]), Money.sum(rows, r => r[7]), '']);
 }
 
 /* ---------- 11c. Clients ---------- */
@@ -6709,7 +6917,7 @@ async function changeCredentials(e) {
 }
 
 /* ---------- 13. App shell ---------- */
-const RENDERERS = { tasks: () => { const s = $('taskFilterService'); if (s && s.options.length <= 1) s.insertAdjacentHTML('beforeend', DESK.opts(DESK.SERVICES)); renderTasks(); }, documents: () => { setVal('docRemindDays', DESK.remindDays()); renderDocuments(); }, dashboard: renderDashboard, capture: renderPurchaseTable, sales: renderSalesTable, reports: renderVatReports, nonvatreports: renderNonVatReports, salesreports: renderSalesReports, vatsettlement: renderVatSettlementReport, form201: renderForm201, compliance: renderComplianceTable, receivables: renderReceivablesTable, billing: renderBilling, corptax: renderCorpTax, help: renderTutorial, clients: renderClientsTable, suppliers: () => { renderSuppliersTable(); renderCustomers(); }, settings: () => { Health.render(); renderRestorePoints(); MoreSettings.render(); } };
+const RENDERERS = { filingcal: () => Filing.render(), savedreports: () => renderSavedReports(), tasks: () => { const s = $('taskFilterService'); if (s && s.options.length <= 1) s.insertAdjacentHTML('beforeend', DESK.opts(DESK.SERVICES)); renderTasks(); }, documents: () => { setVal('docRemindDays', DESK.remindDays()); renderDocuments(); }, dashboard: renderDashboard, capture: renderPurchaseTable, sales: renderSalesTable, reports: renderVatReports, nonvatreports: renderNonVatReports, salesreports: renderSalesReports, vatsettlement: renderVatSettlementReport, form201: renderForm201, compliance: renderComplianceTable, receivables: renderReceivablesTable, billing: renderBilling, corptax: renderCorpTax, help: renderTutorial, clients: renderClientsTable, suppliers: () => { renderSuppliersTable(); renderCustomers(); }, settings: () => { Health.render(); renderRestorePoints(); MoreSettings.render(); } };
 const VALID_TABS = Object.keys(RENDERERS);
 function activeTab() { const el = document.querySelector('.tab-content.active'); return el ? el.id.replace('tab-', '') : 'dashboard'; }
 function switchTab(tabId) {
@@ -6757,6 +6965,10 @@ const App = {
             'edit-supplier': id => openSupplierModal(id), 'delete-supplier': confirmDeleteSupplier,
             'reactivate-supplier': id => { const s = window.suppliersDirectory.find(x => x.id === id); if (s) { s.disabled = false; commit(); renderSuppliersTable(); UI.toast(`${s.name} reactivated.`); } },
             'vat-paid': id => toggleVatPaid(id), 'add-rc-entry': kind => addRcEntry(kind),
+            'give-discount': id => { const c = window.clientsList.find(x => x.id === id); if (c) Billing.giveDiscount(c.name); },
+            'client-paid-vat': id => { const c = window.clientsList.find(x => x.id === id); if (c) Billing.clientPaidVat(c.name); },
+            'settlement-client-vat': id => { const r = window.savedSettlements.find(x => x.id === id); if (r) Billing.clientPaidVat(r.clientName, r.id); },
+            'settlement-pdf': id => { const r = window.savedSettlements.find(x => x.id === id); if (r) settlementPdf(r, r.clientName, `${r.from || 'Start'} to ${r.to || 'Present'}`, `Saved: ${(r.savedAt || '').slice(0, 10)}`, `${r.clientName}_VAT_Settlement_${(r.savedAt || '').slice(0, 10)}`); },
             'filing-cell': id => Filing.openCell(id), 'filing-quick': id => Filing.quick(id),
             whatsapp: id => { const c = window.clientsList.find(x => x.id === id); if (c) sendWhatsAppReminder(c); },
             'close-preview': () => Capture.close(),
@@ -6926,6 +7138,7 @@ Object.assign(window, {
     openSupplierModal, closeSupplierModal, toggleSupplierClientSelect, saveSupplierRecord, editSupplier: id => openSupplierModal(id),
     clearAllPurchases: () => clearDataset('purchases'), clearAllSales: () => clearDataset('sales'), clearAllClients: () => clearDataset('clients'), clearAllSuppliers: () => clearDataset('suppliers'),
     downloadManualBackup, restoreJsonBackup, restoreManualBackup, gdSaveClientId, gdToggleAuto, gdSaveBackup, gdRestoreBackup, saveCloudConfig: () => CloudSettings.save(),
+    renderSavedReports, clearSavedReportFilters, savedReportsExcel,
     renderTasks, renderDocuments, renderLogins, newTask: () => Tasks.edit(null), newDocument: () => Docs.edit(null), newLogin: () => Logins.edit(null),
     enableDocAlerts: () => DocExpiry.enableDesktop(), lockLogins: () => { LoginVault.lock(); renderLogins(); UI.toast('Logins locked.', { type: 'info' }); },
     saveDocRemindDays: () => { const n = Math.max(1, Math.min(365, Number(val('docRemindDays')) || 30)); window.workflowSettings.docRemindDays = n; commit(); renderDocuments(); DocExpiry.notify(); },
