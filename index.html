@@ -9,7 +9,8 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23059669'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='16' font-weight='700' text-anchor='middle' fill='white'%3E5%25%3C/text%3E%3C/svg%3E">
     <script>
         // Apply the saved theme before first paint to avoid a flash.
-        try { if (localStorage.getItem('taxsnap_theme') === 'dark') { document.documentElement.classList.remove('light'); document.documentElement.classList.add('dark'); } } catch (e) {}
+        // v7: dark premium is the default; "light" is remembered when chosen.
+        (function () { var t = null; try { t = localStorage.getItem('taxsnap_theme'); } catch (e) {} if (t !== 'light') { document.documentElement.classList.remove('light'); document.documentElement.classList.add('dark'); } })();
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -351,7 +352,154 @@ main thead th { white-space: nowrap; letter-spacing: .03em; }
     #toastHost { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
-</style>
+
+/* =====================================================================
+   v7 "Dark Premium" theme layer. Dark is the default; light stays available.
+   Works on top of the Tailwind utility classes used in the markup.
+   ===================================================================== */
+:root { --glass: rgba(255,255,255,.86); --glass-line: rgba(15,23,42,.08); --glow-a: rgba(16,185,129,.10); --glow-b: rgba(56,189,248,.08); --accent-grad: linear-gradient(135deg,#10b981 0%,#14b8a6 50%,#0ea5e9 100%); }
+html.dark { color-scheme: dark; --surface:#0d1424; --surface-2:rgba(30,41,59,.55); --line:rgba(148,163,184,.14); --ink:#e8eefc; --muted:#8b9bb8; --glass: rgba(15,23,42,.62); --glass-line: rgba(148,163,184,.13); --glow-a: rgba(16,185,129,.16); --glow-b: rgba(99,102,241,.16); --ring: rgba(45,212,191,.38); }
+
+/* Canvas */
+html.light body { background: radial-gradient(1100px 600px at 0% -10%, var(--glow-a), transparent 60%), radial-gradient(900px 500px at 100% 0%, var(--glow-b), transparent 55%), #f3f6fb !important; }
+html.dark body { background: radial-gradient(1200px 700px at -10% -20%, var(--glow-a), transparent 60%), radial-gradient(1000px 600px at 110% -10%, var(--glow-b), transparent 55%), radial-gradient(800px 500px at 50% 120%, rgba(14,165,233,.08), transparent 60%), #060a14 !important; color: var(--ink); }
+html.dark body * { scrollbar-color: #334155 transparent; }
+
+/* Header and sidebar: glass */
+body > header { background: var(--glass) !important; backdrop-filter: saturate(160%) blur(18px); -webkit-backdrop-filter: saturate(160%) blur(18px); border-bottom: 1px solid var(--glass-line) !important; box-shadow: 0 1px 0 rgba(255,255,255,.03), 0 10px 30px -20px rgba(2,6,23,.6) !important; }
+body > .flex-1 > aside { background: var(--glass) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-right: 1px solid var(--glass-line) !important; }
+body > header h1 { letter-spacing: -.02em; }
+body > header > div:first-child > div:first-child { background: var(--accent-grad) !important; box-shadow: 0 8px 24px -8px rgba(16,185,129,.65), inset 0 1px 0 rgba(255,255,255,.35) !important; }
+html.dark body > header h1 { background: linear-gradient(90deg,#fff,#a7f3d0 60%,#7dd3fc); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+
+/* Navigation */
+.sidebar-tab { border-radius: 12px !important; margin-bottom: 2px; }
+html.dark .sidebar-tab { color: #a9b6cf !important; }
+html.dark .sidebar-tab:hover { background: rgba(148,163,184,.08) !important; color: #e8eefc !important; }
+.sidebar-tab.is-active { background: linear-gradient(90deg, rgba(16,185,129,.16), rgba(14,165,233,.06)) !important; box-shadow: inset 3px 0 0 #10b981, 0 6px 20px -12px rgba(16,185,129,.7) !important; }
+html.dark .sidebar-tab.is-active { color: #ecfdf5 !important; }
+html.dark .sidebar-tab.is-active i { filter: drop-shadow(0 0 6px rgba(52,211,153,.8)); }
+.ts-count { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#f43f5e,#e11d48); color: #fff; box-shadow: 0 0 0 2px var(--surface), 0 4px 12px -4px rgba(225,29,72,.8); }
+.ts-count-info { background: linear-gradient(135deg,#06b6d4,#3b82f6); box-shadow: 0 0 0 2px var(--surface), 0 4px 12px -4px rgba(59,130,246,.8); }
+.ts-count.hidden { display: none; }
+
+/* Cards: every white / slate-900 panel becomes a glass card */
+html.dark .bg-white, html.dark .dark\:bg-slate-900 { background: linear-gradient(180deg, rgba(23,32,52,.78), rgba(13,20,36,.72)) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+html.dark main .rounded-2xl, html.dark .ts-dialog { border-color: var(--glass-line) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 20px 40px -28px rgba(0,0,0,.9) !important; }
+html.light main .rounded-2xl.bg-white { border-color: rgba(15,23,42,.06) !important; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 12px 32px -24px rgba(15,23,42,.25) !important; }
+main .rounded-2xl { border-radius: 18px !important; }
+html.dark .dark\:bg-slate-800, html.dark .dark\:bg-slate-800\/50, html.dark .dark\:bg-slate-800\/40 { background-color: rgba(30,41,59,.5) !important; }
+html.dark .dark\:bg-slate-950, html.dark .dark\:bg-slate-950\/40 { background-color: rgba(2,6,23,.55) !important; }
+html.dark .dark\:border-slate-800, html.dark .dark\:border-slate-700 { border-color: var(--glass-line) !important; }
+html.dark .dark\:divide-slate-800 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(148,163,184,.08) !important; }
+html.dark .text-slate-500 { color: #8b9bb8 !important; } html.dark .text-slate-400 { color: #6f7f9c !important; }
+
+/* Page titles */
+main h2.text-xl { font-size: 1.45rem !important; letter-spacing: -.025em; font-weight: 800 !important; }
+html.dark main h2.text-xl { background: linear-gradient(90deg,#ffffff 0%,#c7d2fe 100%); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+main h3 { letter-spacing: -.01em; }
+
+/* Inputs */
+html.dark input:not([type=checkbox]):not([type=radio]):not([type=file]), html.dark select, html.dark textarea { background-color: rgba(15,23,42,.65) !important; border-color: rgba(148,163,184,.16) !important; color: #e8eefc !important; }
+html.dark input::placeholder, html.dark textarea::placeholder { color: #5d6b86 !important; }
+html.dark select option { background: #0d1424; color: #e8eefc; }
+html.dark input[type=date], html.dark input[type=month] { color-scheme: dark; }
+input:not([type=checkbox]):not([type=radio]), select, textarea { border-radius: 11px !important; }
+
+/* Buttons: gradients with a soft glow */
+.bg-emerald-600 { background-image: linear-gradient(135deg,#10b981,#0d9488) !important; box-shadow: 0 8px 22px -10px rgba(16,185,129,.75), inset 0 1px 0 rgba(255,255,255,.22) !important; }
+.bg-indigo-600 { background-image: linear-gradient(135deg,#6366f1,#8b5cf6) !important; box-shadow: 0 8px 22px -10px rgba(99,102,241,.75), inset 0 1px 0 rgba(255,255,255,.2) !important; }
+.bg-rose-600 { background-image: linear-gradient(135deg,#f43f5e,#e11d48) !important; box-shadow: 0 8px 22px -10px rgba(244,63,94,.7), inset 0 1px 0 rgba(255,255,255,.2) !important; }
+.bg-sky-600 { background-image: linear-gradient(135deg,#0ea5e9,#2563eb) !important; box-shadow: 0 8px 22px -10px rgba(14,165,233,.7), inset 0 1px 0 rgba(255,255,255,.2) !important; }
+.bg-purple-600 { background-image: linear-gradient(135deg,#a855f7,#7c3aed) !important; }
+.bg-teal-600 { background-image: linear-gradient(135deg,#14b8a6,#0891b2) !important; }
+.bg-slate-800.text-white, .bg-slate-900.text-white { background-image: linear-gradient(135deg,#334155,#1e293b) !important; }
+button.bg-emerald-600:hover, button.bg-indigo-600:hover, button.bg-rose-600:hover, button.bg-sky-600:hover, label.bg-emerald-600:hover { filter: brightness(1.08) saturate(1.05); transform: translateY(-1px); }
+html.dark .bg-slate-200, html.dark .dark\:bg-slate-800.rounded-xl { background-color: rgba(51,65,85,.45) !important; color: #dbe4f5; box-shadow: inset 0 0 0 1px rgba(148,163,184,.12); }
+html.dark .bg-slate-100 { background-color: rgba(51,65,85,.35) !important; }
+html.dark button.bg-slate-200:hover, html.dark .hover\:bg-slate-300:hover, html.dark .hover\:bg-slate-200:hover { background-color: rgba(71,85,105,.55) !important; }
+.ts-btn { border-radius: 12px !important; }
+.ts-btn-primary { background: var(--accent-grad) !important; box-shadow: 0 8px 20px -10px rgba(16,185,129,.8); }
+.ts-btn-danger { background: linear-gradient(135deg,#f43f5e,#e11d48) !important; color: #fff !important; }
+.ts-btn-danger:disabled, .ts-btn-primary:disabled { opacity: .45; filter: grayscale(.4); }
+html.dark .ts-btn-ghost { background: rgba(51,65,85,.45); color: #dbe4f5; border: 1px solid rgba(148,163,184,.14); }
+.ts-chip-btn { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .6rem; border-radius: 999px; font-size: 10.5px; font-weight: 700; text-transform: none; letter-spacing: 0; background: rgba(16,185,129,.12); color: #059669; border: 1px solid rgba(16,185,129,.3); }
+html.dark .ts-chip-btn { color: #6ee7b7; background: rgba(16,185,129,.12); }
+.ts-chip-btn:hover { background: rgba(16,185,129,.22); }
+.ts-link { color: #10b981; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.ts-input-sm { padding: .25rem .5rem !important; font-size: .72rem !important; width: auto !important; min-width: 9.5rem; }
+.ts-seg { position: relative; cursor: pointer; }
+.ts-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.ts-seg span { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .85rem; border-radius: 12px; font-size: .75rem; font-weight: 600; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); }
+.ts-seg input:checked + span { border-color: #10b981; color: var(--ink); background: rgba(16,185,129,.14); box-shadow: 0 0 0 3px var(--ring); }
+.ts-revealed { color: #fbbf24; font-weight: 700; }
+
+/* Tables */
+html.dark main thead, html.dark main thead tr, html.dark .ts-dialog thead { background: rgba(15,23,42,.55) !important; }
+html.dark main thead th { color: #7d8db0 !important; }
+html.dark main tbody tr:hover { background: rgba(56,189,248,.05) !important; }
+html.dark main tfoot, html.dark main tfoot tr { background: rgba(16,185,129,.07) !important; color: #e8eefc; }
+
+/* Badges: translucent in dark */
+html.dark .ts-badge-ok { background: rgba(16,185,129,.16); color: #6ee7b7; } html.dark .ts-badge-warn { background: rgba(245,158,11,.16); color: #fcd34d; }
+html.dark .ts-badge-bad { background: rgba(244,63,94,.18); color: #fda4af; } html.dark .ts-badge-info { background: rgba(14,165,233,.16); color: #7dd3fc; }
+html.dark .ts-badge-purple { background: rgba(168,85,247,.16); color: #d8b4fe; } html.dark .ts-badge-muted { background: rgba(148,163,184,.14); color: #b8c4da; }
+button.ts-badge { cursor: pointer; border: 0; }
+
+/* Stat tiles (filing / billing / tasks / documents) */
+.filing-stat { position: relative; overflow: hidden; background: var(--surface-2) !important; border: 1px solid var(--line); border-radius: 16px !important; padding: .85rem 1rem !important; }
+.filing-stat::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg,#64748b,#94a3b8); opacity: .7; }
+.filing-stat.is-bad::before { background: linear-gradient(90deg,#f43f5e,#fb7185); } .filing-stat.is-warn::before { background: linear-gradient(90deg,#f59e0b,#fbbf24); }
+.filing-stat.is-info::before { background: linear-gradient(90deg,#0ea5e9,#6366f1); } .filing-stat.is-ok::before { background: linear-gradient(90deg,#10b981,#2dd4bf); }
+.filing-stat b { font-size: 1.35rem !important; letter-spacing: -.02em; }
+.filing-stat.is-info b { color: #38bdf8; } .filing-stat.is-ok b { color: #10b981; }
+html.dark .filing-stat { background: linear-gradient(180deg, rgba(30,41,59,.6), rgba(15,23,42,.55)) !important; }
+
+/* Dashboard KPI cards: glowing accent edge */
+#tab-dashboard > .grid:first-of-type > div { position: relative; overflow: hidden; }
+#tab-dashboard > .grid:first-of-type > div::after { content: ''; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(16,185,129,.25), transparent 70%); pointer-events: none; }
+#tab-dashboard > .grid:first-of-type > div:nth-child(2)::after { background: radial-gradient(circle, rgba(56,189,248,.25), transparent 70%); }
+#tab-dashboard > .grid:first-of-type > div:nth-child(3)::after { background: radial-gradient(circle, rgba(168,85,247,.25), transparent 70%); }
+#tab-dashboard > .grid:first-of-type > div:nth-child(4)::after { background: radial-gradient(circle, rgba(244,63,94,.22), transparent 70%); }
+#tab-dashboard .text-2xl { font-size: 1.7rem !important; font-weight: 800 !important; }
+
+/* Settlement summary panel */
+html.dark .bg-emerald-50 { background: linear-gradient(180deg, rgba(16,185,129,.10), rgba(13,148,136,.05)) !important; }
+html.dark .dark\:bg-emerald-950\/40 { background: linear-gradient(180deg, rgba(16,185,129,.10), rgba(13,148,136,.05)) !important; }
+html.dark .bg-amber-50, html.dark .dark\:bg-amber-950\/40 { background: rgba(245,158,11,.10) !important; }
+html.dark .bg-rose-50, html.dark .dark\:bg-rose-950\/40 { background: rgba(244,63,94,.10) !important; }
+
+/* Dialogs, toasts, search */
+.ts-dialog-backdrop { background: rgba(2,6,23,.6) !important; backdrop-filter: blur(8px) saturate(120%) !important; }
+.ts-dialog { border-radius: 22px !important; }
+html.dark .ts-dialog { background: linear-gradient(180deg, rgba(23,32,52,.96), rgba(13,20,36,.96)) !important; }
+.ts-dialog-title { font-size: 1.05rem; letter-spacing: -.01em; }
+.ts-toast { border-radius: 16px !important; backdrop-filter: blur(14px); }
+html.dark .ts-toast { background: rgba(23,32,52,.92) !important; color: #e8eefc !important; border: 1px solid rgba(148,163,184,.16); box-shadow: 0 20px 40px -18px rgba(0,0,0,.9); }
+
+/* Sign-in screen */
+#loginOverlay { background: radial-gradient(800px 500px at 20% 10%, rgba(16,185,129,.22), transparent 60%), radial-gradient(700px 500px at 90% 90%, rgba(99,102,241,.22), transparent 60%), #060a14 !important; }
+html.light #loginOverlay { background: radial-gradient(800px 500px at 20% 10%, rgba(16,185,129,.18), transparent 60%), radial-gradient(700px 500px at 90% 90%, rgba(99,102,241,.14), transparent 60%), #eef2f8 !important; }
+#loginCard { border-radius: 26px !important; border: 1px solid rgba(148,163,184,.18) !important; box-shadow: 0 40px 80px -30px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.06) !important; }
+html.dark #loginCard { background: linear-gradient(180deg, rgba(23,32,52,.88), rgba(13,20,36,.88)) !important; backdrop-filter: blur(20px); }
+#loginCard .bg-emerald-600.w-14 { background: var(--accent-grad) !important; box-shadow: 0 14px 30px -10px rgba(16,185,129,.8) !important; }
+#loginCard h1 { font-size: 1.25rem !important; letter-spacing: -.02em; }
+html.dark #loginCard h1 { color: #fff !important; }
+
+/* Sync pill */
+.sync-pill { border: 1px solid transparent; }
+html.dark .sync-ok { background: rgba(16,185,129,.14) !important; color: #6ee7b7 !important; border-color: rgba(16,185,129,.3); }
+html.dark .sync-warn { background: rgba(245,158,11,.14) !important; color: #fcd34d !important; border-color: rgba(245,158,11,.3); }
+html.dark .sync-local { background: rgba(148,163,184,.12) !important; color: #b8c4da !important; }
+
+/* Motion: respect reduced-motion */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+/* Narrow phones: keep the import / reverse charge grid and settings buttons inside the screen */
+@media (max-width: 420px) {
+    #setImportBefore, #setImportVat, #setRcBefore, #setRcVat { width: 5.4rem !important; }
+    #tab-vatsettlement .grid-cols-\[1fr_auto_auto\] > span { min-width: 0; overflow-wrap: anywhere; }
+    #tab-settings button { white-space: normal; max-width: 100%; }
+}</style>
 </head>
 <body class="locked bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col antialiased">
 
@@ -373,6 +521,7 @@ main thead th { white-space: nowrap; letter-spacing: .03em; }
             </div>
             <div id="loginError" class="text-xs text-rose-600 font-semibold hidden"></div>
             <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-bold shadow-md transition">Sign In</button>
+            <p class="text-center"><span id="loginModeBadge" class="ts-badge ts-badge-muted"></span></p>
             <p class="text-center"><button type="button" id="forgotLoginBtn" onclick="forgotLogin()" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">Forgot password?</button></p>
         </form>
     </div>
@@ -404,6 +553,9 @@ main thead th { white-space: nowrap; letter-spacing: .03em; }
         <div id="complianceAlertBanner" class="hidden items-center bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-4 py-1.5 rounded-xl text-xs font-medium text-amber-800 dark:text-amber-300 cursor-pointer shadow-sm hover:bg-amber-100 transition" onclick="jumpToComplianceReports()">
             <i class="fa-solid fa-triangle-exclamation mr-2 text-amber-600 animate-pulse"></i>
             <span id="pendingFilingAlertText">0 Tax Filings Pending Due Date!</span>
+        </div>
+        <div id="docExpiryBanner" class="hidden flex items-center bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 px-4 py-1.5 rounded-xl text-xs font-medium text-rose-800 dark:text-rose-300 cursor-pointer shadow-sm" onclick="switchTab('documents')" role="button" tabindex="0">
+            <i class="fa-solid fa-id-card mr-2"></i><span></span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -478,6 +630,14 @@ main thead th { white-space: nowrap; letter-spacing: .03em; }
                 <button onclick="switchTab('billing')" class="sidebar-tab flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-full text-left" data-tab="billing">
                     <i class="fa-solid fa-file-invoice-dollar w-5 text-indigo-600"></i>
                     <span>Billing &amp; Payments</span>
+                </button>
+                <button onclick="switchTab('tasks')" class="sidebar-tab flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-full text-left" data-tab="tasks">
+                    <i class="fa-solid fa-list-check w-5 text-cyan-500"></i>
+                    <span>Service Requests</span>
+                </button>
+                <button onclick="switchTab('documents')" class="sidebar-tab flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-full text-left" data-tab="documents">
+                    <i class="fa-solid fa-folder-tree w-5 text-amber-500"></i>
+                    <span>Documents &amp; Logins</span>
                 </button>
                 <button onclick="switchTab('clients')" class="sidebar-tab flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-full text-left" data-tab="clients">
                     <i class="fa-solid fa-users-gear w-5 text-sky-600"></i>
@@ -997,7 +1157,7 @@ main thead th { white-space: nowrap; letter-spacing: .03em; }
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Previous Balance (AED)</label>
-                        <input type="number" step="0.01" id="settlementPreviousBalance" oninput="renderVatSettlementReport()" value="0.00" class="w-32 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-amber-600 focus:outline-none">
+                        <input type="number" step="0.01" id="settlementPreviousBalance" oninput="prevBalTyped()" value="0.00" class="w-32 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-amber-600 focus:outline-none">
                     </div>
                     <button onclick="resetSettlementFilters()" class="mt-4 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-800 hover:bg-slate-300">Reset Filters</button>
                 </div>
@@ -1018,15 +1178,30 @@ main thead th { white-space: nowrap; letter-spacing: .03em; }
                                 <div class="flex justify-between border-t border-slate-200 dark:border-slate-700 pt-2 text-purple-600"><span>VAT Value:</span> <span id="setSalesVat" class="font-bold font-mono">0.00 AED</span></div>
                             </div>
 
-                            <div class="font-bold text-xs text-slate-400 uppercase tracking-wider pt-2">2. Import Values (Customs / Reverse Charge) <span class="normal-case text-blue-600">— VAT deducted from Net VAT Payable</span></div>
+                            <div class="font-bold text-xs text-slate-400 uppercase tracking-wider pt-2 flex items-center justify-between gap-2 flex-wrap">2. Imports &amp; Reverse Charge
+                                <span class="flex gap-1"><button type="button" data-action="add-rc-entry" data-id="import" class="ts-chip-btn"><i class="fa-solid fa-ship"></i> Import entry</button><button type="button" data-action="add-rc-entry" data-id="reverse" class="ts-chip-btn"><i class="fa-solid fa-arrow-right-arrow-left"></i> Reverse charge entry</button></span></div>
                             <div class="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl space-y-3 text-xs">
-                                <div class="flex justify-between items-center">
-                                    <span>Import Value Before VAT:</span> 
-                                    <input type="number" step="0.01" id="setImportBefore" oninput="renderVatSettlementReport()" value="0.00" class="w-32 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-right font-mono font-bold">
+                                <div id="setRcEntries" class="text-[11px] text-slate-500"></div>
+                                <div class="grid grid-cols-[1fr_auto_auto] gap-x-2 gap-y-2 items-center">
+                                    <span class="text-[10px] font-bold uppercase text-slate-400">Manual figures</span><span class="text-[10px] font-bold uppercase text-slate-400 text-right">Value before VAT</span><span class="text-[10px] font-bold uppercase text-slate-400 text-right">VAT</span>
+                                    <span>Imports (customs declarations)</span>
+                                    <input type="number" step="0.01" id="setImportBefore" oninput="renderVatSettlementReport()" value="0.00" class="w-28 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-right font-mono font-bold">
+                                    <input type="number" step="0.01" id="setImportVat" oninput="renderVatSettlementReport()" value="0.00" class="w-28 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-right font-mono font-bold text-blue-600">
+                                    <span>Reverse charge (services / goods from abroad)</span>
+                                    <input type="number" step="0.01" id="setRcBefore" oninput="renderVatSettlementReport()" value="0.00" class="w-28 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-right font-mono font-bold">
+                                    <input type="number" step="0.01" id="setRcVat" oninput="renderVatSettlementReport()" value="0.00" class="w-28 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-right font-mono font-bold text-sky-600">
                                 </div>
-                                <div class="flex justify-between items-center border-t border-slate-200 dark:border-slate-700 pt-2 text-blue-600">
-                                    <span>VAT Value:</span> 
-                                    <input type="number" step="0.01" id="setImportVat" oninput="renderVatSettlementReport()" value="0.00" class="w-32 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-right font-mono font-bold">
+                                <label class="block"><span class="text-[10px] font-bold uppercase text-slate-400">Manual import VAT treatment</span>
+                                    <select id="setImportMode" onchange="renderVatSettlementReport()" class="mt-1 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-[11px] font-semibold">
+                                        <option value="rcm">Reverse charge: declared as output and recovered as input (net zero)</option>
+                                        <option value="customs">VAT paid at customs: deducted from net VAT only</option>
+                                    </select></label>
+                                <div class="border-t border-slate-200 dark:border-slate-700 pt-2 space-y-1.5">
+                                    <div class="flex justify-between text-blue-600"><span>Imports total (Box 6):</span> <span class="font-mono font-bold"><span id="setImpTotBefore">0.00</span> / <span id="setImpTotVat">0.00</span></span></div>
+                                    <div class="flex justify-between text-sky-600"><span>Reverse charge total (Box 3):</span> <span class="font-mono font-bold"><span id="setRcTotBefore">0.00</span> / <span id="setRcTotVat">0.00</span></span></div>
+                                    <div class="flex justify-between"><span>VAT declared as output:</span> <span id="setRcmOut" class="font-mono font-bold">0.00 AED</span></div>
+                                    <div class="flex justify-between text-emerald-600"><span>VAT recovered as input (Box 10):</span> <span id="setRcmIn" class="font-mono font-bold">0.00 AED</span></div>
+                                    <div class="flex justify-between font-bold"><span>Effect on net VAT:</span> <span id="setRcmEffect" class="font-mono">0.00 AED</span></div>
                                 </div>
                             </div>
                         </div>
@@ -1034,7 +1209,7 @@ main thead th { white-space: nowrap; letter-spacing: .03em; }
                         <div class="space-y-4">
                             <div class="font-bold text-xs text-slate-400 uppercase tracking-wider">3. Expenses & Input Tax</div>
                             <div class="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl space-y-3 text-xs">
-                                <div class="flex justify-between"><span>Expenses Value Before VAT:</span> <span id="setExpensesBefore" class="font-bold font-mono">0.00 AED</span></div>
+                                <div class="flex justify-between"><span>Expenses Before VAT (excl. imports &amp; reverse charge):</span> <span id="setExpensesBefore" class="font-bold font-mono">0.00 AED</span></div>
                                 <div class="flex justify-between border-t border-slate-200 dark:border-slate-700 pt-2 text-emerald-600"><span>VAT Value:</span> <span id="setExpensesVat" class="font-bold font-mono">0.00 AED</span></div>
                             </div>
 
@@ -1541,10 +1716,12 @@ main thead th { white-space: nowrap; letter-spacing: .03em; }
                         <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
                             <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-database text-sky-600"></i> Cloud Database (Firebase)</h3>
                             <p id="cloudConnStatus" class="text-xs text-slate-500"></p>
+                            <p id="cloudProjectInfo" class="text-[11px] text-slate-400"></p>
+                            <p class="text-xs">Signed in as: <b id="cloudUserEmail" class="font-mono"></b></p>
                             <label for="firebaseConfigInput" class="block text-xs font-bold text-slate-700 dark:text-slate-300">Firebase web configuration</label>
                             <textarea id="firebaseConfigInput" rows="3" spellcheck="false" placeholder="Paste the firebaseConfig object from your Firebase console. Leave empty for device-only storage." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-[11px] font-mono focus:outline-none"></textarea>
-                            <button onclick="saveCloudConfig()" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm">Save &amp; Connect</button>
-                            <p class="text-[10px] text-slate-400">Requires Anonymous sign-in and Firestore enabled, with security rules that restrict access to you. Open rules would expose client financial data.</p>
+                            <div class="flex flex-wrap gap-2"><button onclick="saveCloudConfig()" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm">Save &amp; Connect</button><button onclick="cloudSignOut()" class="bg-slate-200 dark:bg-slate-800 px-4 py-2 rounded-xl text-xs font-semibold">Sign out of cloud</button></div>
+                            <p class="text-[10px] text-slate-400">Uses Firebase email sign-in. Only the email addresses listed in your Firestore rules can read or write the data. Add users in Firebase console, Authentication.</p>
                         </div>
 
                         <!-- Google Drive Backup -->
@@ -1694,6 +1871,82 @@ main thead th { white-space: nowrap; letter-spacing: .03em; }
                 <div id="ctBody" class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm"></div>
             </div>
 
+            <!-- Service Requests Tab -->
+            <div id="tab-tasks" class="tab-content space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Service Requests</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">New registrations, filings, de-registrations and other jobs, for clients and new customers</p>
+                    </div>
+                    <button type="button" onclick="newTask()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-md transition flex items-center gap-2"><i class="fa-solid fa-plus"></i> New Request</button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="filing-stat"><b id="taskStatOpen">0</b>Open requests</div>
+                    <div class="filing-stat is-info"><b id="taskStatNew">0</b>New, not started</div>
+                    <div class="filing-stat is-bad"><b id="taskStatOverdue">0</b>Past due date</div>
+                    <div class="filing-stat is-ok"><b id="taskStatDone">0</b>Completed this month</div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap gap-4 items-end">
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="taskFilterStatus">Status</label><select id="taskFilterStatus" onchange="renderTasks()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="open">All open</option><option value="">Everything</option><option>New</option><option>In progress</option><option>Waiting for client</option><option>Submitted to FTA</option><option>Completed</option><option>Cancelled</option></select></div>
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="taskFilterService">Service</label><select id="taskFilterService" onchange="renderTasks()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="">All services</option></select></div>
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="taskSearch">Search</label><input id="taskSearch" oninput="renderTasks()" placeholder="Customer, note, mobile..." class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs"></div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 dark:bg-slate-800/50 text-slate-500 uppercase text-[10px] font-bold"><tr><th class="p-3">Received</th><th class="p-3">Customer</th><th class="p-3">Service</th><th class="p-3">Due</th><th class="p-3">Status</th><th class="p-3 text-right">Fee (AED)</th><th class="p-3 text-center">Actions</th></tr></thead>
+                        <tbody id="tasksBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Documents & Logins Tab -->
+            <div id="tab-documents" class="tab-content space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Client Documents &amp; Logins</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Licenses, IDs and certificates with expiry alerts, and portal logins kept encrypted</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="newDocument()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-md transition flex items-center gap-2"><i class="fa-solid fa-file-circle-plus"></i> Add Document</button>
+                        <button type="button" onclick="newLogin()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-md transition flex items-center gap-2"><i class="fa-solid fa-key"></i> Add Login</button>
+                        <button type="button" onclick="enableDocAlerts()" class="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2"><i class="fa-solid fa-bell"></i> Desktop alerts</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="filing-stat is-bad"><b id="docStatExpired">0</b>Expired</div>
+                    <div class="filing-stat is-warn"><b id="docStatSoon">0</b>Expiring soon</div>
+                    <div class="filing-stat"><b id="docStatTotal">0</b>Documents</div>
+                    <div class="filing-stat is-info"><b id="docStatClients">0</b>Clients with documents</div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap gap-4 items-end">
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="docFilterClient">Client</label><select id="docFilterClient" onchange="renderDocuments()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="">All clients</option></select></div>
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="docFilterState">Expiry</label><select id="docFilterState" onchange="renderDocuments()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="">All</option><option value="alert">Expired or expiring soon</option><option value="expired">Expired</option><option value="soon">Expiring soon</option><option value="ok">Valid</option><option value="none">No expiry date</option></select></div>
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="docSearch">Search</label><input id="docSearch" oninput="renderDocuments()" placeholder="Type, number, holder..." class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs"></div>
+                    <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="docRemindDays">Default reminder (days)</label><input id="docRemindDays" type="number" min="1" max="365" onchange="saveDocRemindDays()" class="w-24 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs"></div>
+                </div>
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 dark:bg-slate-800/50 text-slate-500 uppercase text-[10px] font-bold"><tr><th class="p-3">Client</th><th class="p-3">Document</th><th class="p-3">Number</th><th class="p-3">Issued</th><th class="p-3">Expires</th><th class="p-3">Status</th><th class="p-3 text-center">Actions</th></tr></thead>
+                        <tbody id="docsBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                    </table>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2"><i class="fa-solid fa-key text-indigo-500"></i> Portal Logins <span class="ts-badge ts-badge-muted"><i class="fa-solid fa-lock"></i> <span id="vaultState">Locked</span></span></h3>
+                        <div class="flex flex-wrap gap-2 items-end">
+                            <select id="loginFilterClient" onchange="renderLogins()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold" aria-label="Client"><option value="">All clients</option></select>
+                            <input id="loginSearch" oninput="renderLogins()" placeholder="Search logins..." aria-label="Search logins" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs">
+                            <button type="button" onclick="lockLogins()" class="bg-slate-200 dark:bg-slate-800 px-3 py-1.5 rounded-xl text-xs font-semibold"><i class="fa-solid fa-lock"></i> Lock</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 dark:bg-slate-800/50 text-slate-500 uppercase text-[10px] font-bold"><tr><th class="p-3">Client</th><th class="p-3">Portal</th><th class="p-3">Type</th><th class="p-3">Username / UAE Pass no.</th><th class="p-3">Password</th><th class="p-3">Notes</th><th class="p-3 text-center">Actions</th></tr></thead>
+                            <tbody id="loginsBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
 
@@ -1825,6 +2078,8 @@ main thead th { white-space: nowrap; letter-spacing: .03em; }
     <div id="toastHost" aria-live="polite"></div>
 
     <script>
+
+window.TAXSNAP_CLOUD = {"apiKey":"AIzaSyDYw6okqpMhbrTF-omaomBYX0D_dysnHxU","authDomain":"taxsnap-e1a31.firebaseapp.com","projectId":"taxsnap-e1a31","storageBucket":"taxsnap-e1a31.firebasestorage.app","messagingSenderId":"502268404535","appId":"1:502268404535:web:39ab3131fee5b1fdae70b2","workspace":"main"};
 /* =============================================================================
    TaxSnap 5% Professional - application script
    Module map (one file by design; each section is a self-contained namespace):
@@ -1847,7 +2102,7 @@ main thead th { white-space: nowrap; letter-spacing: .03em; }
 'use strict';
 
 /* ---------- 1. Config ---------- */
-const APP_VERSION = '6.0.0';
+const APP_VERSION = '7.0.0';
 const VAT_RATE = 0.05;
 const TOLERANCE = 0.05;          // AED difference accepted between before + VAT and total
 const PAGE_SIZE = 200;           // rows rendered per table before "Show more"
@@ -1962,18 +2217,43 @@ const Tax = {
      *   net whole  = net period + previous balance
      *   total due  = (net whole, only if positive and VAT is paid by me) + bank + filing + previous filing charges
      */
-    settlement({ sales, purchases, importBefore, importVat, prevBal, bankCharges, filingCharges, prevFilingCharges, vatPayer }) {
+    /**
+     * v7 settlement. Imports and reverse charge come from entries marked Import / Reverse charge plus manual figures.
+     *   Reverse charge (entries + manual) and imported goods are declared as output VAT and recovered as input: net zero.
+     *   importMode 'customs' (older reports): the manual import VAT was paid at customs and is only deducted.
+     *   net period = sales VAT + RCM output - standard input VAT - RCM input
+     * The result is identical to v6 for every saved report (v6: sales VAT + RCM entries - manual import VAT - all input VAT).
+     */
+    settlement({ sales, purchases, importBefore, importVat, rcBefore = 0, rcVat = 0, importMode = 'rcm', prevBal, bankCharges, filingCharges, prevFilingCharges, vatPayer }) {
         const salesBefore = Money.sum(sales, s => s.totalBeforeTax), salesVat = Money.sum(sales, s => s.vatValue);
-        const expensesBefore = Money.sum(purchases, i => i.totalBeforeTax), expensesVat = Money.sum(purchases, i => i.vatValue);
-        // Reverse-charge and customs-RCM purchases: VAT is declared as output and recovered as input, so it nets to zero.
-        const rcmVat = Money.sum(purchases.filter(i => i.vatCategory === 'reverse' || i.vatCategory === 'import'), i => i.vatValue);
-        const netVatPeriod = Money.round(salesVat + rcmVat - Money.num(importVat) - expensesVat);
+        const isImp = i => i.vatCategory === 'import', isRc = i => i.vatCategory === 'reverse';
+        const std = purchases.filter(i => !isImp(i) && !isRc(i)), imp = purchases.filter(isImp), rc = purchases.filter(isRc);
+        const expensesBefore = Money.sum(std, i => i.totalBeforeTax), expensesVat = Money.sum(std, i => i.vatValue);
+        const invImportBefore = Money.sum(imp, i => i.totalBeforeTax), invImportVat = Money.sum(imp, i => i.vatValue);
+        const invRcBefore = Money.sum(rc, i => i.totalBeforeTax), invRcVat = Money.sum(rc, i => i.vatValue);
+        const mImpB = Money.round(Money.num(importBefore)), mImpV = Money.round(Money.num(importVat)), mRcB = Money.round(Money.num(rcBefore)), mRcV = Money.round(Money.num(rcVat));
+        const mode = importMode === 'customs' ? 'customs' : 'rcm';
+        const importsTotalBefore = Money.round(invImportBefore + mImpB), importsTotalVat = Money.round(invImportVat + mImpV);
+        const rcTotalBefore = Money.round(invRcBefore + mRcB), rcTotalVat = Money.round(invRcVat + mRcV);
+        const rcmVat = Money.round(rcTotalVat + invImportVat + (mode === 'rcm' ? mImpV : 0));      // declared as output
+        const rcmInput = Money.round(rcTotalVat + importsTotalVat);                                  // recovered as input
+        const netVatPeriod = Money.round(salesVat + rcmVat - expensesVat - rcmInput);
         const netVatWhole = Money.round(netVatPeriod + Money.num(prevBal));
         const payable = vatPayer === 'me' && netVatWhole > 0 ? netVatWhole : 0;
         const totalAmountDue = Money.round(payable + Money.num(bankCharges) + Money.num(filingCharges) + Money.num(prevFilingCharges));
-        return { salesBefore, salesVat, rcmVat, importBefore: Money.round(importBefore), importVat: Money.round(importVat), expensesBefore, expensesVat,
+        return { v: 7, salesBefore, salesVat, expensesBefore, expensesVat,
+            invImportBefore, invImportVat, invRcBefore, invRcVat, importBefore: mImpB, importVat: mImpV, rcBefore: mRcB, rcVat: mRcV, importMode: mode,
+            importsTotalBefore, importsTotalVat, rcTotalBefore, rcTotalVat, rcmVat, rcmInput,
             netVatPeriod, prevBal: Money.round(prevBal), netVatWhole, bankCharges: Money.round(bankCharges), filingCharges: Money.round(filingCharges),
             prevFilingCharges: Money.round(prevFilingCharges), totalAmountDue, vatPayer };
+    },
+    /** Upgrades a saved v6 report to the v7 fields without changing any figure it shows. */
+    upgradeSettlement(r) {
+        if (!r || r.v >= 7) return r;
+        r.importMode = Money.num(r.importVat) ? 'customs' : 'rcm';
+        r.rcBefore = 0; r.rcVat = 0;
+        r.v6 = true;                         // expenses in v6 reports include import / reverse-charge entries
+        return r;
     }
 };
 
@@ -2148,7 +2428,8 @@ const SECTIONS = [
     ['clients', 'clientsList', KEYS.clients, 'array'], ['invoices', 'allInvoices', KEYS.invoices, 'array'], ['sales', 'allSalesInvoices', KEYS.sales, 'array'],
     ['suppliers', 'suppliersDirectory', KEYS.suppliers, 'array'], ['payments', 'clientPaymentStatus', KEYS.payments, 'object'], ['settlements', 'savedSettlements', KEYS.settlements, 'array'],
     ['ledger', 'paymentLedger', 'taxsnap_ledger', 'array'], ['feeInvoices', 'feeInvoices', 'taxsnap_fee_invoices', 'array'], ['customers', 'customersDirectory', 'taxsnap_customers', 'array'],
-    ['recurring', 'recurringTemplates', 'taxsnap_recurring', 'array'], ['auditLog', 'auditLog', 'taxsnap_audit', 'array']
+    ['recurring', 'recurringTemplates', 'taxsnap_recurring', 'array'], ['auditLog', 'auditLog', 'taxsnap_audit', 'array'],
+    ['tasks', 'serviceTasks', 'taxsnap_tasks', 'array'], ['documents', 'clientDocuments', 'taxsnap_documents', 'array'], ['logins', 'clientLogins', 'taxsnap_logins', 'array']
 ].map(([key, global, storage, kind]) => ({ key, global, storage, kind }));
 const VAT_CATS = {
     standard: { label: 'Standard rated (5%)', short: 'Standard', vat: true },
@@ -2221,6 +2502,10 @@ const State = {
         window.feeInvoices.forEach(f => { if (!f.id) f.id = uid('fee'); if (!Array.isArray(f.lines)) f.lines = []; f.clientName = String(f.clientName ?? ''); f.total = Money.str(f.total); f.vat = Money.str(f.vat); });
         window.recurringTemplates.forEach(t => { if (!t.id) t.id = uid('rec'); if (!VAT_CATS[t.category]) t.category = 'standard'; });
         if (window.auditLog.length > AUDIT_CAP) window.auditLog = window.auditLog.slice(0, AUDIT_CAP);
+        window.savedSettlements.forEach(r => Tax.upgradeSettlement(r));
+        window.serviceTasks.forEach(t => { if (!t.id) t.id = uid('tsk'); t.clientName = String(t.clientName ?? ''); t.service = t.service || 'Other'; t.status = t.status || 'New'; if (!Array.isArray(t.log)) t.log = []; });
+        window.clientDocuments.forEach(d => { if (!d.id) d.id = uid('doc'); d.clientName = String(d.clientName ?? ''); d.docType = d.docType || 'Other'; d.expiry = Dates.normalize(d.expiry) || ''; d.issue = Dates.normalize(d.issue) || ''; });
+        window.clientLogins.forEach(l => { if (!l.id) l.id = uid('lgn'); l.clientName = String(l.clientName ?? ''); l.kind = l.kind === 'uaepass' ? 'uaepass' : 'userpass'; });
         // One-time move of each client's single "paid amount" into the payment ledger as an opening entry.
         Object.entries(window.clientPaymentStatus).forEach(([name, pay]) => {
             if (!pay || pay.ledgerMigrated) return;
@@ -2341,6 +2626,7 @@ const Sync = {
     status() {
         const el = $('cloudSyncStatus'); if (!el) return;
         let cls = 'sync-local', icon = 'fa-hard-drive', text = 'Saved on this device', tip = 'No cloud database is connected. Data is stored only in this browser. Keep backups, or connect Firebase in Workflow Settings.';
+        if (!Sync.adapter && FirebaseAdapter.readConfig()) { cls = 'sync-warn'; icon = 'fa-cloud-arrow-up'; text = 'Cloud: not signed in'; tip = 'Changes are kept on this device. Sign in with your cloud email to sync them.'; }
         if (Sync.adapter) {
             if (Sync.lastError) { cls = 'sync-warn'; icon = 'fa-triangle-exclamation'; text = 'Cloud sync paused'; tip = `Saved on this device. Will retry automatically. Last error: ${Sync.lastError}`; }
             else if (Meta.data.dirty) { cls = 'sync-busy'; icon = 'fa-rotate'; text = 'Syncing...'; tip = 'Saving your latest change to the cloud.'; }
@@ -2382,14 +2668,19 @@ const Sync = {
         Sync.lastError = '';
         const wasReady = Sync.ready;
         Sync.ready = true;
-        if (remote === null) {                         // cloud is empty: push local, never overwrite with demo data
-            if (!State.hasData() && !lsGet(KEYS.clients)) { State.seedDemo(); App.refresh(true); }
-            Meta.data.dirty = true; if (!Meta.data.rev) Meta.data.rev = 1;
+        if (remote === null) {                         // cloud is empty: push this device's data; an empty device pushes nothing (no demo data in the cloud)
+            if (!State.hasData()) { Meta.data.cloudProject = Sync.project || ''; Meta.save(); Sync.status(); App.refresh(true); return; }
+            Meta.data.dirty = true; if (!Meta.data.rev) Meta.data.rev = 1; Meta.data.cloudProject = Sync.project || '';
             Local.save(); Sync.flush(); Sync.status();
             return;
         }
         const rrev = Number(remote.rev) || 0;
         if (remote.writerId === SESSION_ID && rrev <= Meta.data.rev) { Sync.status(); return; }   // echo of our own write
+        // First contact between this device's data and this cloud database: never replace local records silently.
+        if ((Meta.data.cloudProject || '') !== (Sync.project || '') && State.hasData()) {
+            await Sync.resolveConflict(remote, rrev, true);
+            return;
+        }
         if (Meta.data.dirty) {
             if (rrev === Meta.data.baseRev) { Sync.flush(); Sync.status(); return; }             // nobody else changed it
             await Sync.resolveConflict(remote, rrev);
@@ -2397,18 +2688,18 @@ const Sync = {
         }
         if (rrev === Meta.data.baseRev && wasReady) { Sync.status(); return; }
         State.apply(remote);
-        Meta.data.rev = rrev; Meta.data.baseRev = rrev; Meta.data.dirty = false; Meta.data.updatedAt = remote.updatedAt || '';
+        Meta.data.rev = rrev; Meta.data.baseRev = rrev; Meta.data.dirty = false; Meta.data.updatedAt = remote.updatedAt || ''; Meta.data.cloudProject = Sync.project || '';
         Local.save();
         App.refresh(!wasReady);
         Sync.status();
     },
-    async resolveConflict(remote, rrev) {
+    async resolveConflict(remote, rrev, firstContact) {
         if (Sync.conflictOpen) return;
         Sync.conflictOpen = true;
         const when = remote.updatedAt ? new Date(remote.updatedAt).toLocaleString() : 'an earlier version';
         const choice = await UI.dialog({
-            title: 'Two versions of your data were found',
-            html: `<p>This device has changes that are not in the cloud, and the cloud was also changed elsewhere (${esc(when)}).</p>
+            title: firstContact ? 'The cloud already has data' : 'Two versions of your data were found',
+            html: `<p>${firstContact ? `This device has its own data, and the cloud database already holds data (last saved ${esc(when)}).` : `This device has changes that are not in the cloud, and the cloud was also changed elsewhere (${esc(when)}).`}</p>
                    <p class="mt-2">Choose which version to keep. A restore point of the version you discard is created first, so nothing is lost.</p>
                    <table class="ts-mini"><tr><th></th><th>Purchases</th><th>Sales</th><th>Clients</th></tr>
                    <tr><td>This device</td><td>${window.allInvoices.length}</td><td>${window.allSalesInvoices.length}</td><td>${window.clientsList.length}</td></tr>
@@ -2419,14 +2710,17 @@ const Sync = {
         if (choice === 'cloud') {
             await RestorePoints.create('Before sync: this device version');
             State.apply(remote);
-            Meta.data.rev = rrev; Meta.data.baseRev = rrev; Meta.data.dirty = false;
+            Meta.data.rev = rrev; Meta.data.baseRev = rrev; Meta.data.dirty = false; Meta.data.cloudProject = Sync.project || '';
             Local.save(); App.refresh();
         } else if (choice === 'local') {
             const cur = State.toObject();
             State.apply(remote); await RestorePoints.create('Before sync: cloud version'); State.apply(cur);
-            Meta.data.rev = Math.max(rrev, Meta.data.rev) + 1; Meta.data.baseRev = rrev; Meta.data.dirty = true;
+            Meta.data.rev = Math.max(rrev, Meta.data.rev) + 1; Meta.data.baseRev = rrev; Meta.data.dirty = true; Meta.data.cloudProject = Sync.project || '';
             Local.save(); App.refresh();
             Sync.schedule(0);
+        } else if (firstContact) {                 // closed without choosing: stay off the cloud rather than guess
+            Sync.disconnect();
+            UI.toast('Cloud sync is off until you choose which data to keep. Sign out and in again to choose.', { type: 'warn', duration: 8000 });
         }
         Sync.status();
     },
@@ -2447,30 +2741,43 @@ const Sync = {
     }
 };
 
-/* ---------- 7d. Firebase adapter (loaded lazily so a blocked CDN can never stop the app) ---------- */
+/* ---------- 7d. Firebase (loaded lazily so a blocked CDN can never stop the app) ----------
+   Sign-in is Firebase email + password. Data lives at workspaces/{workspace}/app_state and the
+   Firestore rules (firestore.rules) only let the listed email addresses read or write it. */
 const FirebaseAdapter = {
     SDK: 'https://www.gstatic.com/firebasejs/11.6.1/',
     CHUNK_CHARS: 300000,        // well under Firestore's 1 MiB per-document limit even for multi-byte text
+    fb: null,                   // { config, app, auth, db, authMod, fs } once loaded
+    /** Config pasted in Settings wins; otherwise the one built into the page (window.TAXSNAP_CLOUD). */
     readConfig() {
         try {
-            if (typeof __firebase_config !== 'undefined') return JSON.parse(__firebase_config);
             const raw = lsGet(KEYS.firebase);
-            return raw ? JSON.parse(raw) : null;
+            if (raw === 'off') return null;
+            if (raw) return JSON.parse(raw);
+            return (typeof window.TAXSNAP_CLOUD === 'object' && window.TAXSNAP_CLOUD && window.TAXSNAP_CLOUD.apiKey) ? window.TAXSNAP_CLOUD : null;
         } catch (e) { console.warn('Invalid Firebase config', e); return null; }
     },
-    async create(config) {
+    workspace(cfg) { return String((cfg && cfg.workspace) || 'main').replace(/[^A-Za-z0-9_-]/g, '') || 'main'; },
+    async load(config) {
+        if (FirebaseAdapter.fb && FirebaseAdapter.fb.config.projectId === config.projectId && FirebaseAdapter.fb.config.apiKey === config.apiKey) return FirebaseAdapter.fb;
         const [appMod, authMod, fs] = await Promise.all([
             import(FirebaseAdapter.SDK + 'firebase-app.js'),
             import(FirebaseAdapter.SDK + 'firebase-auth.js'),
             import(FirebaseAdapter.SDK + 'firebase-firestore.js')
         ]);
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'taxsnap-default-app';
-        const name = 'taxsnap-' + Date.now();
-        const app = appMod.initializeApp(config, name);
-        const db = fs.getFirestore(app), auth = authMod.getAuth(app);
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await authMod.signInWithCustomToken(auth, __initial_auth_token);
-        else await authMod.signInAnonymously(auth);
-        const col = fs.collection(db, 'artifacts', appId, 'public', 'data', 'app_state');
+        const { workspace, ...fbConfig } = config; void workspace;
+        // A fixed app name, so Firebase finds the remembered sign-in again after a reload (it is stored per app name).
+        const name = 'taxsnap-' + config.projectId;
+        const app = appMod.getApps().find(a => a.name === name) || appMod.initializeApp(fbConfig, name);
+        const auth = authMod.getAuth(app);
+        try { await authMod.setPersistence(auth, authMod.browserLocalPersistence); } catch (e) { /* default persistence */ }
+        FirebaseAdapter.fb = { config, app, auth, db: fs.getFirestore(app), authMod, fs };
+        return FirebaseAdapter.fb;
+    },
+    async create(config) {
+        const { db, fs, auth } = await FirebaseAdapter.load(config);
+        if (!auth.currentUser) throw new Error('Not signed in to the cloud');
+        const col = fs.collection(db, 'workspaces', FirebaseAdapter.workspace(config), 'app_state');
         const mainRef = fs.doc(col, 'main_record');
         let knownParts = [];
         return {
@@ -2517,7 +2824,9 @@ const FirebaseAdapter = {
         const cfg = FirebaseAdapter.readConfig();
         if (!cfg) { Sync.status(); return false; }
         try {
-            Sync.connect(await FirebaseAdapter.create(cfg));
+            const adapter = await FirebaseAdapter.create(cfg);
+            Sync.project = cfg.projectId + '/' + FirebaseAdapter.workspace(cfg);
+            Sync.connect(adapter);
             return true;
         } catch (err) {
             console.warn('Firebase unavailable, staying on local storage:', err);
@@ -3338,29 +3647,83 @@ const Exports = {
 };
 
 /* Settlement */
-const SETTLE_INPUTS = { prevBal: 'settlementPreviousBalance', importBefore: 'setImportBefore', importVat: 'setImportVat', bankCharges: 'setBankCharges', filingCharges: 'setFilingCharges', prevFilingCharges: 'setPrevFilingCharges' };
+const SETTLE_INPUTS = { prevBal: 'settlementPreviousBalance', importBefore: 'setImportBefore', importVat: 'setImportVat', rcBefore: 'setRcBefore', rcVat: 'setRcVat', bankCharges: 'setBankCharges', filingCharges: 'setFilingCharges', prevFilingCharges: 'setPrevFilingCharges' };
 window.editingSettlementId = null;
+/* Previous balance carries the VAT position only (filing and bank charges belong to Billing & Payments):
+   the latest saved report for the client that ends before this period. A VAT credit (negative) always carries;
+   VAT payable carries until that report is marked "VAT paid to FTA". */
+const Carry = {
+    manual: false, sourceId: '',
+    source(client, from, excludeId) {
+        if (!from) return null;
+        const list = (window.savedSettlements || []).filter(r => r.clientName === client && r.id !== excludeId && r.to && r.to < from);
+        list.sort((a, b) => (b.to || '').localeCompare(a.to || '') || (b.savedAt || '').localeCompare(a.savedAt || ''));
+        return list[0] || null;
+    },
+    amount(r) { if (!r) return 0; const w = Money.round(Money.num(r.netVatWhole)); return w < 0 ? w : (r.vatPaidToFta ? 0 : w); },
+    describe(r) {
+        if (!r) return 'No earlier saved report for this client, so nothing carries in.';
+        const w = Money.num(r.netVatWhole), per = esc(Dates.periodLabel(r.from, r.to));
+        if (w < 0) return `VAT credit carried from report ${per}.`;
+        if (r.vatPaidToFta) return `Report ${per} is marked VAT paid to FTA, so nothing carries in.`;
+        return w ? `Unpaid VAT carried from report ${per}. <button type="button" class="ts-link" data-action="vat-paid" data-id="${esc(r.id)}">Mark that VAT as paid</button>` : `Report ${per} had no VAT balance.`;
+    }
+};
+function prevBalTyped() { Carry.manual = true; renderVatSettlementReport(); }
+function useCarried() { Carry.manual = false; renderVatSettlementReport(); }
+function toggleVatPaid(id) {
+    const r = window.savedSettlements.find(x => x.id === id); if (!r) return;
+    r.vatPaidToFta = !r.vatPaidToFta;
+    Audit.log(r.vatPaidToFta ? 'Marked VAT paid to FTA' : 'Marked VAT not paid', `${r.clientName} ${Dates.periodLabel(r.from, r.to)}`, r.clientName);
+    commit(); renderVatSettlementReport();
+    UI.toast(r.vatPaidToFta ? 'Marked as paid to the FTA. It no longer carries into the next report.' : 'Marked as not paid. It carries into the next report.');
+}
+function addRcEntry(kind) {
+    switchTab('capture');
+    Entry.clear(FORMS.purchase);
+    setVal(FORMS.purchase.cat, kind === 'reverse' ? 'reverse' : 'import');
+    const sel = $(FORMS.purchase.cat); if (sel) sel.dispatchEvent(new Event('change', { bubbles: true }));
+    const n = $(FORMS.purchase.name); if (n) n.focus();
+    UI.toast(kind === 'reverse' ? 'Enter the reverse charge invoice. Category is set to Reverse charge.' : 'Enter the customs declaration. Category is set to Imported goods.', { type: 'info' });
+}
 function calcSettlementValues() {
     const { from, to } = Reports.range('settlement');
     const inputs = Object.fromEntries(Object.entries(SETTLE_INPUTS).map(([k, id]) => [k, val(id)]));
-    const v = Tax.settlement({ sales: Reports.sales(window.activeClient, from, to), purchases: Reports.purchases(window.activeClient, from, to), ...inputs, vatPayer: val('setVatPayer') || 'me' });
+    const v = Tax.settlement({ sales: Reports.sales(window.activeClient, from, to), purchases: Reports.purchases(window.activeClient, from, to), ...inputs, importMode: val('setImportMode') || 'rcm', vatPayer: val('setVatPayer') || 'me' });
     v.carriedBilled = !!($('setCarriedBilled') && $('setCarriedBilled').checked);
     return v;
 }
-/** Extra settlement controls, added once: reverse-charge line and the "already billed" switch for carried amounts. */
+/** Extra settlement controls, added once: Return File button, the carried-amount hint and the "already billed" switch for previous filing charges. */
 function injectSettlementExtras() {
-    if ($('setRcmRow')) return;
+    if ($('returnFileBtn')) return;
     $('saveSettlementBtn').insertAdjacentHTML('afterend', '<button type="button" id="returnFileBtn" data-action="return-file-current" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-md transition flex items-center gap-2"><i class="fa-solid fa-folder-open"></i> Return File</button>');
-    $('setSalesVat').parentElement.insertAdjacentHTML('afterend', '<div id="setRcmRow" class="flex justify-between border-t border-slate-200 dark:border-slate-700 pt-2 text-sky-700 hidden"><span>Reverse charge / import VAT (output, recovered again as input):</span> <span id="setRcmVat" class="font-bold font-mono">0.00 AED</span></div>');
-    $('setPrevFilingCharges').parentElement.insertAdjacentHTML('afterend', '<label class="flex items-start gap-2 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer"><input type="checkbox" id="setCarriedBilled" class="w-4 h-4 mt-0.5" onchange="renderVatSettlementReport()"><span>Previous balance and previous filing charges were already billed in an earlier report. They stay on this statement but are not counted again in Balance Receivables.</span></label>');
+    $('settlementPreviousBalance').insertAdjacentHTML('afterend', '<div id="prevBalHint" class="text-[10px] text-slate-500 mt-1 max-w-[16rem] leading-snug"></div>');
+    $('setPrevFilingCharges').parentElement.insertAdjacentHTML('afterend', '<label class="flex items-start gap-2 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer"><input type="checkbox" id="setCarriedBilled" class="w-4 h-4 mt-0.5" onchange="renderVatSettlementReport()"><span>Previous filing charges were already billed in an earlier report. They stay on this statement but are not counted again in Balance Receivables.</span></label>');
 }
 function renderVatSettlementReport() {
     injectSettlementExtras();
-    const v = calcSettlementValues(), { from, to } = Reports.range('settlement');
+    let { from, to } = Reports.range('settlement');
+    // Previous balance: filled from the last saved report unless you typed your own figure.
+    const src = Carry.source(window.activeClient, from, window.editingSettlementId);
+    if (!Carry.manual && !window.editingSettlementId) { setVal('settlementPreviousBalance', Money.str(Carry.amount(src))); Carry.sourceId = src ? src.id : ''; }
+    const hint = $('prevBalHint');
+    if (hint) {
+        const typed = Money.cents(val('settlementPreviousBalance')) !== Money.cents(Carry.amount(src));
+        hint.innerHTML = (Carry.manual || window.editingSettlementId) && typed
+            ? `Your own figure.${src || Carry.amount(src) ? ` Carried amount would be ${Money.aed(Carry.amount(src))}. <button type="button" class="ts-link" onclick="useCarried()">Use it</button>` : ''}`
+            : Carry.describe(src);
+    }
+    const v = calcSettlementValues();
     setText('settlementClientName', window.activeClient);
-    const put = (id, n) => setText(id, Money.aed(n));
+    const put = (id, n) => setText(id, Money.aed(n)), fmt = (id, n) => setText(id, Money.fmt(n));
     put('setSalesBefore', v.salesBefore); put('setSalesVat', v.salesVat); put('setExpensesBefore', v.expensesBefore); put('setExpensesVat', v.expensesVat);
-    put('setRcmVat', v.rcmVat); $('setRcmRow').classList.toggle('hidden', !v.rcmVat);
+    fmt('setImpTotBefore', v.importsTotalBefore); fmt('setImpTotVat', v.importsTotalVat); fmt('setRcTotBefore', v.rcTotalBefore); fmt('setRcTotVat', v.rcTotalVat);
+    put('setRcmOut', v.rcmVat); put('setRcmIn', v.rcmInput); put('setRcmEffect', Money.round(v.rcmVat - v.rcmInput));
+    const rcList = Reports.purchases(window.activeClient, from, to).filter(i => i.vatCategory === 'import' || i.vatCategory === 'reverse');
+    const rcBox = $('setRcEntries');
+    if (rcBox) rcBox.innerHTML = rcList.length
+        ? `<div class="font-semibold mb-1">From your entries (${rcList.length}):</div>` + rcList.slice(0, 6).map(i => `<div class="flex justify-between gap-2"><span class="truncate">${esc(Dates.display(i.invoiceDate))} &bull; ${esc(i.supplierName)} <span class="ts-badge ts-badge-info">${esc(VAT_CATS[i.vatCategory].short)}</span></span><span class="font-mono">${Money.fmt(i.totalBeforeTax)} / ${Money.fmt(i.vatValue)}</span></div>`).join('') + (rcList.length > 6 ? `<div>and ${rcList.length - 6} more</div>` : '')
+        : 'No import or reverse charge entries in this period. Add them with the buttons above, or type the figures below.';
     put('setNetVatPeriod', v.netVatPeriod); put('setPrevBalDisplay', v.prevBal); put('setNetVatWhole', v.netVatWhole); put('setTotalAmountDue', v.totalAmountDue);
     setText('setPayerNote', v.vatPayer === 'me' ? 'Net VAT is included in Total Amount Due and will reflect in Balance Receivables.' : 'VAT is paid directly by the customer. Only charges are included in Total Amount Due / Balance Receivables.');
     Reports.hint('settlement', from, to, Reports.undatedCount(window.allInvoices, window.activeClient) + Reports.undatedCount(window.allSalesInvoices, window.activeClient));
@@ -3369,6 +3732,7 @@ function renderVatSettlementReport() {
 function resetSettlementFilters() {
     Reports.clearFilters('settlement');
     Object.values(SETTLE_INPUTS).forEach(id => setVal(id, '0.00'));
+    setVal('setImportMode', 'rcm'); Carry.manual = false;
     const c = State.client(window.activeClient);       // fee schedule fills the usual charges
     if (c && c.fees) { if (Money.num((c.fees || {}).perFiling)) setVal('setFilingCharges', Money.str((c.fees || {}).perFiling)); if (Money.num((c.fees || {}).bankCharge)) setVal('setBankCharges', Money.str((c.fees || {}).bankCharge)); }
     setVal('setVatPayer', 'me');
@@ -3396,7 +3760,12 @@ async function saveSettlementReport() {
         }
     }
     const rec = { ...vals, id: existing ? existing.id : uid('stl'), clientName: window.activeClient, from: range.from, to: range.to, savedAt: existing ? existing.savedAt : now, updatedAt: now };
-    if (existing) { rec.feeInvoiceId = existing.feeInvoiceId; window.savedSettlements[window.savedSettlements.indexOf(existing)] = rec; } else window.savedSettlements.unshift(rec);
+    // Remember where the previous balance came from, so Balance Receivables does not bill carried VAT twice.
+    const src = Carry.source(window.activeClient, range.from, rec.id);
+    const fromSrc = src && Money.cents(rec.prevBal) === Money.cents(Carry.amount(src)) && Money.num(rec.prevBal) !== 0;
+    rec.prevBalFrom = fromSrc ? src.id : '';
+    rec.prevBalBilled = !!(fromSrc && src.vatPayer === 'me' && Money.num(rec.prevBal) > 0);
+    if (existing) { rec.feeInvoiceId = existing.feeInvoiceId; rec.vatPaidToFta = !!existing.vatPaidToFta; window.savedSettlements[window.savedSettlements.indexOf(existing)] = rec; } else window.savedSettlements.unshift(rec);
     Audit.log(existing ? 'Updated settlement' : 'Saved settlement', `${Dates.periodLabel(range.from, range.to)} total due ${Money.aed(rec.totalAmountDue)}`);
     commit();
     cancelSettlementEdit(true);
@@ -3407,15 +3776,25 @@ async function saveSettlementReport() {
 /** True when the invoices behind a saved report no longer match its stored figures. */
 function settlementIsStale(r) {
     const s = Reports.sales(r.clientName, r.from || '', r.to || ''), p = Reports.purchases(r.clientName, r.from || '', r.to || '');
-    return Money.cents(Money.sum(s, x => x.vatValue)) !== Money.cents(r.salesVat) || Money.cents(Money.sum(p, x => x.vatValue)) !== Money.cents(r.expensesVat);
+    const inputSaved = r.v >= 7 ? Money.round(Money.num(r.expensesVat) + Money.num(r.invImportVat) + Money.num(r.invRcVat)) : Money.num(r.expensesVat);   // v6 expenses included imports
+    return Money.cents(Money.sum(s, x => x.vatValue)) !== Money.cents(r.salesVat) || Money.cents(Money.sum(p, x => x.vatValue)) !== Money.cents(inputSaved);
 }
+/** Import and reverse-charge figures of a saved report, for v6 reports too (their expenses still include such entries). */
+function settlementRc(r) {
+    if (r.v >= 7) return r;
+    const p = Reports.purchases(r.clientName, r.from || '', r.to || ''), imp = p.filter(i => i.vatCategory === 'import'), rc = p.filter(i => i.vatCategory === 'reverse');
+    const iv = Money.sum(imp, i => i.vatValue), rv = Money.sum(rc, i => i.vatValue);
+    return { importsTotalBefore: Money.round(Money.sum(imp, i => i.totalBeforeTax) + Money.num(r.importBefore)), importsTotalVat: Money.round(iv + Money.num(r.importVat)),
+        rcTotalBefore: Money.sum(rc, i => i.totalBeforeTax), rcTotalVat: rv, rcmVat: Money.round(iv + rv), rcmInput: Money.round(iv + rv + Money.num(r.importVat)), importMode: r.importMode || 'customs' };
+}
+const IMPORT_MODE_LABEL = { rcm: 'Reverse charge (net zero)', customs: 'Paid at customs (deducted)' };
 function renderSavedSettlements() {
     const tbody = $('savedSettlementsBody'); if (!tbody) return;
     setText('savedSettlementsClient', window.activeClient);
     const list = (window.savedSettlements || []).filter(r => r.clientName === window.activeClient);
     UI.paged('settlements', tbody, list, r => `<tr data-row="${esc(r.id)}" class="${r.id === window.editingSettlementId ? 'bg-amber-50 dark:bg-amber-950/20' : ''}">
         <td class="p-3 font-mono">${esc((r.savedAt || '').slice(0, 10))}</td>
-        <td class="p-3 font-mono">${esc((r.from || 'Start') + ' to ' + (r.to || 'Present'))}${settlementIsStale(r) ? '<span class="ts-badge ts-badge-warn ml-1" title="Invoices in this period changed after the report was saved. Open it and update to refresh the figures.">Invoices changed</span>' : ''}</td>
+        <td class="p-3 font-mono">${esc((r.from || 'Start') + ' to ' + (r.to || 'Present'))}${settlementIsStale(r) ? '<span class="ts-badge ts-badge-warn ml-1" title="Invoices in this period changed after the report was saved. Open it and update to refresh the figures.">Invoices changed</span>' : ''}${Money.num(r.netVatWhole) > 0 ? `<button type="button" data-action="vat-paid" data-id="${esc(r.id)}" class="ts-badge ${r.vatPaidToFta ? 'ts-badge-ok' : 'ts-badge-warn'} ml-1" title="Click to change. Unpaid VAT carries into the next report as previous balance.">${r.vatPaidToFta ? 'VAT paid to FTA' : 'VAT not paid'}</button>` : Money.num(r.netVatWhole) < 0 ? '<span class="ts-badge ts-badge-info ml-1" title="Carries into the next report as a credit">VAT credit</span>' : ''}</td>
         <td class="p-3"><span class="ts-badge ${r.vatPayer === 'me' ? 'ts-badge-ok' : 'ts-badge-info'}">${r.vatPayer === 'me' ? 'Me' : 'Customer'}</span></td>
         <td class="p-3 text-right font-mono text-amber-600">${Money.fmt(r.prevBal)}</td><td class="p-3 text-right font-mono">${Money.fmt(r.netVatWhole)}</td><td class="p-3 text-right font-mono font-bold">${Money.aed(r.totalAmountDue)}</td>
         <td class="p-3 text-center whitespace-nowrap">${actionBtn('view-settlement', r.id, 'eye', 'View', 'emerald')}${actionBtn('return-file', r.id, 'folder-open', 'VAT return file (cover, reports, attachments)', 'slate')}${actionBtn('print-settlement', r.id, 'language', 'Print English / Arabic', 'slate')}${r.feeInvoiceId ? '' : actionBtn('fee-from-settlement', r.id, 'file-invoice', 'Create fee invoice', 'indigo')}${actionBtn('edit-settlement', r.id, 'pen', 'Edit', 'sky')}${actionBtn('delete-settlement', r.id, 'trash', 'Delete', 'rose')}</td></tr>`, 7, 'No saved reports for this client yet.');
@@ -3425,7 +3804,8 @@ function editSettlement(id) {
     if (r.clientName !== window.activeClient) { window.activeClient = r.clientName; App.populateClients(); }
     window.editingSettlementId = id;
     setSettlementRange(r.from, r.to);
-    Object.entries(SETTLE_INPUTS).forEach(([k, inputId]) => setVal(inputId, r[k]));
+    Object.entries(SETTLE_INPUTS).forEach(([k, inputId]) => setVal(inputId, Money.str(r[k] || 0)));
+    setVal('setImportMode', r.importMode || 'rcm'); Carry.manual = true;
     injectSettlementExtras(); $('setCarriedBilled').checked = !!r.carriedBilled;
     setVal('setVatPayer', r.vatPayer || 'me');
     const b = $('settlementEditBanner'); b.classList.remove('hidden'); b.classList.add('flex');
@@ -3452,8 +3832,8 @@ function viewSettlement(id) {
         <p class="text-xs text-slate-500">${esc(r.clientName)} &bull; ${esc((r.from || 'Start') + ' to ' + (r.to || 'Present'))} &bull; Saved ${esc((r.savedAt || '').slice(0, 10))}</p>
         <div class="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl space-y-2 text-xs mt-3">
             ${row('Sales Before VAT', r.salesBefore)}${row('Output VAT', r.salesVat, 'text-purple-600')}
-            ${row('Import Before VAT', r.importBefore)}${row('Import VAT (deducted)', r.importVat, 'text-blue-600')}
-            ${row('Expenses Before VAT', r.expensesBefore)}${row('Input VAT', r.expensesVat, 'text-emerald-600')}
+            ${(() => { const x = settlementRc(r); return `${row('Imports value (Box 6)', x.importsTotalBefore)}${row('Imports VAT', x.importsTotalVat, 'text-blue-600')}${row('Reverse charge value (Box 3)', x.rcTotalBefore)}${row('Reverse charge VAT', x.rcTotalVat, 'text-sky-600')}${row('VAT declared as output (imports + reverse charge)', x.rcmVat)}${row('VAT recovered as input (Box 10)', x.rcmInput, 'text-emerald-600')}<div class="text-[10px] text-slate-500">Manual import VAT: ${esc(IMPORT_MODE_LABEL[x.importMode] || '')}</div>`; })()}
+            ${row(r.v >= 7 ? 'Expenses Before VAT (standard)' : 'Expenses Before VAT (incl. import / reverse charge entries)', r.expensesBefore)}${row('Input VAT', r.expensesVat, 'text-emerald-600')}
             <div class="border-t border-slate-200 dark:border-slate-700 pt-2"></div>
             ${row('Net VAT for Period', r.netVatPeriod)}${row('Previous Balance', r.prevBal, 'text-amber-600')}${row('Net VAT as Whole', r.netVatWhole, 'font-bold')}
             <div class="flex justify-between"><span>VAT paid by:</span><span class="font-bold">${r.vatPayer === 'me' ? 'Me (billed to client)' : 'Customer directly'}</span></div>
@@ -3466,14 +3846,24 @@ function viewSettlement(id) {
 }
 function settlementPdf(r, client, period, rightLine, filename, existing) {
     const p = Pdf.start('Comprehensive VAT Settlement & Summary Statement', client, period, rightLine, existing); if (!p) return null;
-    const a = Money.aed;
+    const a = Money.aed, x = settlementRc(r);
+    const body = [['Sales (Output Tax)', a(r.salesBefore), a(r.salesVat)],
+        ['Imported goods (Box 6)', a(x.importsTotalBefore), a(x.importsTotalVat)],
+        ['Reverse charge supplies (Box 3)', a(x.rcTotalBefore), a(x.rcTotalVat)],
+        ['VAT declared as output on imports / reverse charge', '', a(x.rcmVat)],
+        [r.v >= 7 ? 'Expenses (Input Tax, standard)' : 'Expenses (Input Tax, incl. import / reverse charge entries)', a(r.expensesBefore), a(r.expensesVat)],
+        [`VAT recovered as input on imports / reverse charge (Box 10)${x.importMode === 'customs' && Money.num(r.importVat) ? ' - manual import VAT paid at customs' : ''}`, '', '- ' + a(x.rcmInput)],
+        ['Net VAT Payable / (Claimable) for Period', '', a(r.netVatPeriod)], ['Previous Balance (VAT carried forward)', '', a(r.prevBal)], ['Total Net VAT Payable / (Claimable) as Whole', '', a(r.netVatWhole)], ['VAT Paid By', '', r.vatPayer === 'me' ? 'Me (billed to client)' : 'Customer directly']];
     p.doc.autoTable({
-        head: [['Financial Category', 'Before VAT Amount', 'VAT Amount']],
-        body: [['Sales (Output Tax)', a(r.salesBefore), a(r.salesVat)], ['Import Values (Customs / Reverse Charge) - deducted', a(r.importBefore), '- ' + a(r.importVat)], ['Expenses (Input Tax)', a(r.expensesBefore), a(r.expensesVat)],
-            ['Net VAT Payable / (Claimable) for Period', '', a(r.netVatPeriod)], ['Previous Balance', '', a(r.prevBal)], ['Total Net VAT Payable / (Claimable) as Whole', '', a(r.netVatWhole)], ['VAT Paid By', '', r.vatPayer === 'me' ? 'Me (billed to client)' : 'Customer directly']],
+        head: [['Financial Category', 'Before VAT Amount', 'VAT Amount']], body,
         startY: p.y, theme: 'grid', headStyles: { fillColor: [5, 150, 105] }, columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } },
-        didParseCell: d => { if (d.section === 'body' && d.row.index === 5) { d.cell.styles.fontStyle = 'bold'; d.cell.styles.textColor = [15, 23, 42]; } }
+        didParseCell: d => { if (d.section === 'body' && d.row.index === 8) { d.cell.styles.fontStyle = 'bold'; d.cell.styles.textColor = [15, 23, 42]; } }
     });
+    const rcRows = Reports.purchases(client, r.from || '', r.to || '').filter(i => i.vatCategory === 'import' || i.vatCategory === 'reverse');
+    if (rcRows.length) {
+        p.doc.autoTable({ head: [['Date', 'Import / reverse charge entry', 'Type', 'Before VAT', 'VAT']], body: rcRows.map(i => [Dates.display(i.invoiceDate), i.supplierName + (i.invoiceNo ? ' #' + i.invoiceNo : ''), VAT_CATS[i.vatCategory].short, Money.fmt(i.totalBeforeTax), Money.fmt(i.vatValue)]),
+            startY: p.doc.lastAutoTable.finalY + 6, theme: 'grid', styles: { fontSize: 8 }, headStyles: { fillColor: [2, 132, 199] }, columnStyles: { 3: { halign: 'right' }, 4: { halign: 'right' } } });
+    }
     const y = p.doc.lastAutoTable.finalY + 10;
     p.doc.setFontSize(11); p.doc.setFont('helvetica', 'bold'); p.doc.text('Payments Due', 14, y);
     p.doc.autoTable({
@@ -3487,13 +3877,14 @@ function settlementPdf(r, client, period, rightLine, filename, existing) {
 }
 function exportVatSettlementPdf() {
     const { from, to } = Reports.range('settlement');
-    settlementPdf(calcSettlementValues(), window.activeClient, Dates.periodLabel(from, to), null, `${window.activeClient}_VAT_Settlement_Summary_Report`);
+    settlementPdf({ ...calcSettlementValues(), from, to }, window.activeClient, Dates.periodLabel(from, to), null, `${window.activeClient}_VAT_Settlement_Summary_Report`);
 }
 function settlementExcel() {
     const v = calcSettlementValues(), { from, to } = Reports.range('settlement');
     Excel.write(`${window.activeClient}_VAT_Settlement`, 'Settlement', [{ h: `${window.activeClient} (${Dates.periodLabel(from, to)})`, w: 52 }, { h: 'Before VAT', w: 16, money: true }, { h: 'VAT / Amount', w: 16, money: true }], [
-        ['Sales (Output Tax)', v.salesBefore, v.salesVat], ['Imports - deducted', v.importBefore, -v.importVat], ['Expenses (Input Tax)', v.expensesBefore, v.expensesVat],
-        ['Net VAT for Period', '', v.netVatPeriod], ['Previous Balance', '', v.prevBal], ['Net VAT as Whole', '', v.netVatWhole],
+        ['Sales (Output Tax)', v.salesBefore, v.salesVat], ['Imported goods (Box 6)', v.importsTotalBefore, v.importsTotalVat], ['Reverse charge (Box 3)', v.rcTotalBefore, v.rcTotalVat],
+        ['VAT declared as output on imports / reverse charge', '', v.rcmVat], ['Expenses (Input Tax, standard)', v.expensesBefore, v.expensesVat], ['VAT recovered on imports / reverse charge (Box 10)', '', -v.rcmInput],
+        ['Net VAT for Period', '', v.netVatPeriod], ['Previous Balance (VAT carried forward)', '', v.prevBal], ['Net VAT as Whole', '', v.netVatWhole],
         ['Bank Charges', '', v.bankCharges], ['Tax Filing Charges', '', v.filingCharges], ['Previous Filing Charges', '', v.prevFilingCharges], ['Total Amount Due', '', v.totalAmountDue]]);
 }
 
@@ -3513,22 +3904,25 @@ function form201Values() {
     });
     const rc = by(p, 'reverse'), imp = by(p, 'import'), stdPurch = by(p, 'standard');
     const purchInv = stdPurch.filter(x => x.docType !== 'credit'), purchCn = stdPurch.filter(x => x.docType === 'credit');
-    const manualAmt = Money.num(val('f201ImportAmount')), manualVat = Money.num(val('f201ImportVat'));
+    // Manual import / reverse-charge figures: typed on this screen, otherwise taken from the saved settlement for the same period.
+    let manualAmt = Money.num(val('f201ImportAmount')), manualVat = Money.num(val('f201ImportVat')), rcAmt = 0, rcVatM = 0, mode = 'rcm', fromReport = false;
+    const rep = (window.savedSettlements || []).find(r => r.clientName === window.activeClient && (r.from || '') === from && (r.to || '') === to);
+    if (rep) { rcAmt = Money.num(rep.rcBefore); rcVatM = Money.num(rep.rcVat); if (!manualAmt && !manualVat) { manualAmt = Money.num(rep.importBefore); manualVat = Money.num(rep.importVat); mode = rep.importMode || 'rcm'; fromReport = !!(manualAmt || manualVat || rcAmt || rcVatM); } }
     const b = {
         emirates, box2: { amount: 0, vat: 0 },
-        box3: { amount: amt(rc), vat: vat(rc) },
+        box3: { amount: Money.round(amt(rc) + rcAmt), vat: Money.round(vat(rc) + rcVatM) },
         box4: { amount: amt(by(s, 'zero')) }, box5: { amount: amt(by(s, 'exempt')) },
-        box6: { amount: amt(imp), vat: vat(imp) }, box7: { amount: 0, vat: 0 },
+        box6: { amount: Money.round(amt(imp) + (mode === 'rcm' ? manualAmt : 0)), vat: Money.round(vat(imp) + (mode === 'rcm' ? manualVat : 0)) }, box7: { amount: 0, vat: 0 },
         box9: { amount: amt(purchInv), vat: vat(purchInv), adjAmount: amt(purchCn), adjVat: vat(purchCn) },
-        // Imports deducted in the settlement (VAT paid at customs) are recovered here, matching the settlement formula.
-        box10: { amount: Money.round(amt(rc) + amt(imp) + manualAmt), vat: Money.round(vat(rc) + vat(imp) + manualVat) }
+        // Everything declared under the reverse charge is recovered here; VAT paid at customs (older reports) is recovered only.
+        box10: { amount: Money.round(amt(rc) + amt(imp) + manualAmt + rcAmt), vat: Money.round(vat(rc) + vat(imp) + manualVat + rcVatM) }
     };
     const emAmt = Money.sum(emirates, e => Money.round(e.amount + e.adjAmount)), emVat = Money.sum(emirates, e => Money.round(e.vat + e.adjVat));
     b.box8 = { amount: Money.round(emAmt + b.box3.amount + b.box4.amount + b.box5.amount + b.box6.amount), vat: Money.round(emVat + b.box3.vat + b.box6.vat) };
     b.box11 = { amount: Money.round(b.box9.amount + b.box9.adjAmount + b.box10.amount), vat: Money.round(b.box9.vat + b.box9.adjVat + b.box10.vat) };
     b.box12 = b.box8.vat; b.box13 = b.box11.vat; b.box14 = Money.round(b.box12 - b.box13);
     const outOfScope = by(s, 'outofscope');
-    return { from, to, b, net: b.box14, importAmt: manualAmt, importVat: manualVat, outOfScopeSales: amt(outOfScope), nonVatPurchases: amt(p.filter(x => x.isNonVat)) };
+    return { from, to, b, net: b.box14, importAmt: manualAmt, importVat: manualVat, rcAmt, rcVat: rcVatM, fromReport, outOfScopeSales: amt(outOfScope), nonVatPurchases: amt(p.filter(x => x.isNonVat)) };
 }
 function form201Rows(v) {
     const b = v.b, rows = [];
@@ -3913,12 +4307,445 @@ const Filing = {
 };
 
 
+/* ---------- 10z. Client desk: service requests, client documents with expiry alerts, portal logins ----------
+   Records live in serviceTasks / clientDocuments / clientLogins (synced like everything else).
+   Document files are stored separately (this browser + the cloud workspace when signed in), not inside the main data.
+   Portal passwords are encrypted with AES-GCM under a master passphrase that is never stored. */
+const DESK = {
+    SERVICES: ['New VAT Registration', 'VAT Return Filing', 'VAT Amendment', 'VAT De-Registration', 'VAT Refund', 'CT Registration', 'CT Return Filing', 'CT De-Registration', 'Excise Registration', 'Tax Residency Certificate', 'Bookkeeping', 'Audit', 'Other'],
+    STATUSES: ['New', 'In progress', 'Waiting for client', 'Submitted to FTA', 'Completed', 'Cancelled'],
+    DOC_TYPES: ['Trade License', 'Emirates ID', 'Passport', 'Residence Visa', 'VAT Certificate', 'CT Certificate', 'Tenancy Contract (Ejari)', 'Memorandum of Association', 'Power of Attorney', 'Bank Letter / IBAN', 'Establishment Card', 'Other'],
+    PORTALS: ['FTA EmaraTax', 'MOHRE', 'ICP / GDRFA', 'Dubai Economy (DET)', 'Abu Dhabi DED', 'Sharjah SEDD', 'Bank online', 'Dubai Trade / Customs', 'Email', 'Other'],
+    open: s => !['Completed', 'Cancelled'].includes(s),
+    opts: (list, cur) => list.map(x => `<option ${x === cur ? 'selected' : ''}>${esc(x)}</option>`).join(''),
+    clientOpts(cur, blank) { return (blank ? `<option value="">${esc(blank)}</option>` : '') + State.activeClients().map(c => `<option value="${esc(c.name)}" ${c.name === cur ? 'selected' : ''}>${esc(c.name)}</option>`).join(''); },
+    remindDays: () => Number(window.workflowSettings.docRemindDays || 30)
+};
+
+/* ---- Document expiry ---- */
+const DocExpiry = {
+    daysLeft(d) { if (!d.expiry) return null; const t = new Date(Dates.today() + 'T00:00:00'), e = new Date(d.expiry + 'T00:00:00'); return Math.round((e - t) / 86400000); },
+    state(d) {
+        const n = DocExpiry.daysLeft(d); if (n === null) return 'none';
+        if (n < 0) return 'expired';
+        return n <= Number(d.remindDays || DESK.remindDays()) ? 'soon' : 'ok';
+    },
+    badge(d) {
+        const n = DocExpiry.daysLeft(d), s = DocExpiry.state(d);
+        if (s === 'none') return '<span class="ts-badge ts-badge-muted">No expiry</span>';
+        if (s === 'expired') return `<span class="ts-badge ts-badge-bad">Expired ${-n} day${n === -1 ? '' : 's'} ago</span>`;
+        if (s === 'soon') return `<span class="ts-badge ts-badge-warn">${n === 0 ? 'Expires today' : `Expires in ${n} day${n === 1 ? '' : 's'}`}</span>`;
+        return `<span class="ts-badge ts-badge-ok">Valid, ${n} days</span>`;
+    },
+    counts() {
+        const live = window.clientDocuments.filter(d => !d.archived);
+        return { expired: live.filter(d => DocExpiry.state(d) === 'expired').length, soon: live.filter(d => DocExpiry.state(d) === 'soon').length, total: live.length };
+    },
+    /** Sidebar badge, dashboard banner and (once a day) a toast and optional desktop notification. */
+    notify(force) {
+        const k = DocExpiry.counts(), n = k.expired + k.soon;
+        const tab = document.querySelector('.sidebar-tab[data-tab="documents"]');
+        if (tab) { let b = tab.querySelector('.ts-count'); if (!b) { tab.insertAdjacentHTML('beforeend', '<span class="ts-count"></span>'); b = tab.querySelector('.ts-count'); } b.textContent = n || ''; b.classList.toggle('hidden', !n); }
+        const tasks = window.serviceTasks.filter(t => DESK.open(t.status)).length, tt = document.querySelector('.sidebar-tab[data-tab="tasks"]');
+        if (tt) { let b = tt.querySelector('.ts-count'); if (!b) { tt.insertAdjacentHTML('beforeend', '<span class="ts-count ts-count-info"></span>'); b = tt.querySelector('.ts-count'); } b.textContent = tasks || ''; b.classList.toggle('hidden', !tasks); }
+        const ban = $('docExpiryBanner');
+        if (ban) { ban.classList.toggle('hidden', !n); ban.querySelector('span').textContent = [k.expired && `${k.expired} client document${k.expired === 1 ? '' : 's'} expired`, k.soon && `${k.soon} expiring within ${DESK.remindDays()} days`].filter(Boolean).join(' / '); }
+        if (!n) return;
+        const day = Dates.today();
+        if (!force && lsGet('taxsnap_doc_notified') === day) return;
+        lsSet('taxsnap_doc_notified', day);
+        UI.toast(`Documents: ${k.expired} expired, ${k.soon} expiring soon.`, { type: 'warn', duration: 9000, action: { label: 'View', fn: () => switchTab('documents') } });
+        try { if (window.Notification && Notification.permission === 'granted') new Notification('TaxSnap: client documents', { body: `${k.expired} expired, ${k.soon} expiring within ${DESK.remindDays()} days.` }); } catch (e) { /* not supported */ }
+    },
+    async enableDesktop() {
+        if (!window.Notification) return UI.toast('This browser does not support notifications.', { type: 'warn' });
+        const p = await Notification.requestPermission();
+        UI.toast(p === 'granted' ? 'Desktop notifications are on for this browser.' : 'Notifications were not allowed. You will still see alerts inside TaxSnap.', { type: p === 'granted' ? 'success' : 'warn' });
+        if (p === 'granted') DocExpiry.notify(true);
+    }
+};
+
+/* ---- Document files: IndexedDB on this device, Firestore chunks in the cloud workspace ---- */
+const DocFiles = {
+    MAX: 3 * 1024 * 1024, CHUNK: 700000,
+    db() {
+        return new Promise((res, rej) => { const r = indexedDB.open('taxsnap_docfiles', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    },
+    async local(op, id, value) {
+        const db = await DocFiles.db();
+        return new Promise((res, rej) => {
+            const tx = db.transaction('files', op === 'get' ? 'readonly' : 'readwrite'), st = tx.objectStore('files');
+            const q = op === 'get' ? st.get(id) : op === 'put' ? st.put(value, id) : st.delete(id);
+            q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+        });
+    },
+    cloud() { const fb = FirebaseAdapter.fb, cfg = FirebaseAdapter.readConfig(); return fb && cfg && fb.auth.currentUser && Sync.adapter ? { fb, col: fb.fs.collection(fb.db, 'workspaces', FirebaseAdapter.workspace(cfg), 'files') } : null; },
+    toDataUrl: file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(file); }),
+    async put(id, file) {
+        const rec = { name: file.name, type: file.type || 'application/octet-stream', size: file.size, data: await DocFiles.toDataUrl(file) };
+        await DocFiles.local('put', id, rec);
+        const c = DocFiles.cloud(); let cloud = false;
+        if (c) {
+            try {
+                const { fs } = c.fb, n = Math.ceil(rec.data.length / DocFiles.CHUNK), batch = fs.writeBatch(c.fb.db);
+                for (let i = 0; i < n; i++) batch.set(fs.doc(c.col, `${id}_${i}`), { i, data: rec.data.slice(i * DocFiles.CHUNK, (i + 1) * DocFiles.CHUNK) });
+                batch.set(fs.doc(c.col, id), { name: rec.name, type: rec.type, size: rec.size, parts: n, at: new Date().toISOString() });
+                await batch.commit(); cloud = true;
+            } catch (e) { console.warn('File not uploaded to cloud', e); }
+        }
+        return cloud;
+    },
+    async get(id) {
+        const hit = await DocFiles.local('get', id).catch(() => null);
+        if (hit) return hit;
+        const c = DocFiles.cloud(); if (!c) return null;
+        const { fs } = c.fb, meta = await fs.getDoc(fs.doc(c.col, id));
+        if (!meta.exists()) return null;
+        const m = meta.data(), parts = [];
+        for (let i = 0; i < m.parts; i++) { const p = await fs.getDoc(fs.doc(c.col, `${id}_${i}`)); if (!p.exists()) return null; parts.push(p.data().data); }
+        const rec = { name: m.name, type: m.type, size: m.size, data: parts.join('') };
+        DocFiles.local('put', id, rec).catch(() => {});
+        return rec;
+    },
+    async remove(id, parts) {
+        await DocFiles.local('del', id).catch(() => {});
+        const c = DocFiles.cloud(); if (!c) return;
+        try { const { fs } = c.fb, batch = fs.writeBatch(c.fb.db); batch.delete(fs.doc(c.col, id)); for (let i = 0; i < (parts || 6); i++) batch.delete(fs.doc(c.col, `${id}_${i}`)); await batch.commit(); } catch (e) { /* stays until next delete */ }
+    },
+    async view(id) {
+        const d = window.clientDocuments.find(x => x.id === id); if (!d || !d.fileId) return;
+        const rec = await DocFiles.get(d.fileId).catch(() => null);
+        if (!rec) return UI.toast('The file is not on this device, and the cloud copy could not be reached. Sign in to the cloud, or attach it again.', { type: 'warn', duration: 8000 });
+        const blob = await (await fetch(rec.data)).blob(), url = URL.createObjectURL(blob);
+        const w = window.open(url, '_blank', 'noopener');
+        if (!w) { const a = document.createElement('a'); a.href = url; a.download = rec.name; a.click(); }
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
+};
+
+/* ---- Portal login vault ---- */
+const LoginVault = {
+    key: null, until: 0,
+    ready: () => !!(window.workflowSettings.loginVault && window.workflowSettings.loginVault.check),
+    unlocked: () => LoginVault.key && Date.now() < LoginVault.until,
+    async enc(text) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, LoginVault.key, new TextEncoder().encode(text));
+        return { iv: Vault.b64(iv), data: Vault.b64(data) };
+    },
+    async dec(box, key) { return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: Vault.unb64(box.iv) }, key || LoginVault.key, Vault.unb64(box.data))); },
+    /** Asks for the master passphrase (or sets it up the first time). Kept in memory for 10 minutes only. */
+    async unlock() {
+        if (LoginVault.unlocked()) { LoginVault.until = Date.now() + 600000; return true; }
+        const first = !LoginVault.ready();
+        const r = await UI.dialog({ title: first ? 'Create a master passphrase' : 'Unlock client logins',
+            html: first ? `<p>Client portal passwords are encrypted with this passphrase before they are saved or synced. Nobody can read them without it, including Firebase.</p><label class="text-xs font-semibold block mt-2">Master passphrase<input type="password" id="lvA" class="ts-input mt-1" autocomplete="new-password"></label><label class="text-xs font-semibold block mt-2">Repeat<input type="password" id="lvB" class="ts-input mt-1" autocomplete="new-password"></label><p class="mt-2 text-[11px] text-amber-500">It cannot be recovered. If you forget it, the saved passwords must be typed again.</p>`
+                : `<label class="text-xs font-semibold block">Master passphrase<input type="password" id="lvA" class="ts-input mt-1" autocomplete="current-password"></label>`,
+            read: root => ({ a: root.querySelector('#lvA').value, b: root.querySelector('#lvB') ? root.querySelector('#lvB').value : null }),
+            buttons: [{ label: 'Cancel', value: null }, { label: first ? 'Create' : 'Unlock', value: 'ok', variant: 'primary' }] });
+        if (!r) return false;
+        const { a, b } = r.data;
+        if (first) {
+            if (a.length < 8) { UI.toast('Use at least 8 characters.', { type: 'error' }); return false; }
+            if (a !== b) { UI.toast('The passphrases do not match.', { type: 'error' }); return false; }
+            const salt = crypto.getRandomValues(new Uint8Array(16)), iter = 200000;
+            LoginVault.key = await Vault.key(a, salt, iter);
+            window.workflowSettings.loginVault = { salt: Vault.b64(salt), iter, check: await LoginVault.enc('taxsnap-vault-ok') };
+            commit(); Audit.log('Created login vault');
+        } else {
+            const v = window.workflowSettings.loginVault, key = await Vault.key(a, Vault.unb64(v.salt), v.iter);
+            try { if (await LoginVault.dec(v.check, key) !== 'taxsnap-vault-ok') throw new Error('bad'); }
+            catch (e) { UI.toast('Wrong master passphrase.', { type: 'error' }); return false; }
+            LoginVault.key = key;
+        }
+        LoginVault.until = Date.now() + 600000;
+        return true;
+    },
+    lock() { LoginVault.key = null; LoginVault.until = 0; }
+};
+
+/* ---- Service requests ---- */
+const Tasks = {
+    async edit(id, preset) {
+        const t = id ? window.serviceTasks.find(x => x.id === id) : { status: 'New', service: 'New VAT Registration', clientName: window.activeClient || '', ...(preset || {}) };
+        if (!t) return;
+        const isNew = !t.clientName && t.prospect;
+        const r = await UI.dialog({ title: id ? 'Edit request' : 'New service request', wide: true,
+            html: `<div class="grid sm:grid-cols-2 gap-3">
+                <label class="text-xs font-semibold">Customer<select id="tkClient" class="ts-input mt-1">${DESK.clientOpts(isNew ? '' : t.clientName, '+ New customer (not a client yet)')}</select></label>
+                <label class="text-xs font-semibold">Service<select id="tkService" class="ts-input mt-1">${DESK.opts(DESK.SERVICES, t.service)}</select></label>
+                <div id="tkProspect" class="sm:col-span-2 grid sm:grid-cols-3 gap-3 ${t.clientName ? 'hidden' : ''}">
+                    <label class="text-xs font-semibold">New customer name<input id="tkName" class="ts-input mt-1" value="${esc((t.prospect || {}).name || '')}"></label>
+                    <label class="text-xs font-semibold">Mobile<input id="tkMobile" class="ts-input mt-1" value="${esc((t.prospect || {}).mobile || '')}"></label>
+                    <label class="text-xs font-semibold">Email<input id="tkEmail" type="email" class="ts-input mt-1" value="${esc((t.prospect || {}).email || '')}"></label>
+                </div>
+                <label class="text-xs font-semibold">Status<select id="tkStatus" class="ts-input mt-1">${DESK.opts(DESK.STATUSES, t.status)}</select></label>
+                <label class="text-xs font-semibold">Due date<input id="tkDue" type="date" class="ts-input mt-1" value="${esc(t.due || '')}"></label>
+                <label class="text-xs font-semibold">Fee quoted (AED)<input id="tkFee" type="number" step="0.01" class="ts-input mt-1" value="${esc(t.fee || '')}"></label>
+                <label class="text-xs font-semibold">Assigned to<input id="tkWho" class="ts-input mt-1" value="${esc(t.assignee || '')}" placeholder="Optional"></label>
+                <label class="text-xs font-semibold sm:col-span-2">Notes / documents needed<textarea id="tkNotes" rows="3" class="ts-input mt-1">${esc(t.notes || '')}</textarea></label>
+            </div>`,
+            read: root => ({ client: root.querySelector('#tkClient').value, service: root.querySelector('#tkService').value, status: root.querySelector('#tkStatus').value, due: root.querySelector('#tkDue').value, fee: root.querySelector('#tkFee').value, assignee: root.querySelector('#tkWho').value.trim(), notes: root.querySelector('#tkNotes').value.trim(),
+                prospect: { name: root.querySelector('#tkName').value.trim(), mobile: root.querySelector('#tkMobile').value.trim(), email: root.querySelector('#tkEmail').value.trim() } }),
+            buttons: [{ label: 'Cancel', value: null }, { label: id ? 'Save' : 'Add request', value: 'ok', variant: 'primary' }] });
+        if (!r) return;
+        const f = r.data;
+        if (!f.client && !f.prospect.name) return UI.toast('Choose a client or type the new customer name.', { type: 'error' });
+        const now = new Date().toISOString(), before = t.status;
+        Object.assign(t, { clientName: f.client, prospect: f.client ? null : f.prospect, service: f.service, status: f.status, due: f.due, fee: f.fee ? Money.str(f.fee) : '', assignee: f.assignee, notes: f.notes, updatedAt: now });
+        if (!id) { t.id = uid('tsk'); t.createdAt = now; t.log = [{ at: now, text: `Created (${f.status})` }]; window.serviceTasks.unshift(t); }
+        else if (before !== f.status) t.log.push({ at: now, text: `${before} to ${f.status}` });
+        if (f.status === 'Completed' && !t.completedAt) t.completedAt = now;
+        Audit.log(id ? 'Updated request' : 'New request', `${f.service}: ${Tasks.who(t)}`, f.client);
+        commit(); renderTasks(); DocExpiry.notify();
+        UI.toast(id ? 'Request updated.' : 'Request added.');
+    },
+    who: t => t.clientName || (t.prospect && t.prospect.name) || 'Unknown',
+    setStatus(id, status) {
+        const t = window.serviceTasks.find(x => x.id === id); if (!t || t.status === status) return;
+        const now = new Date().toISOString();
+        t.log.push({ at: now, text: `${t.status} to ${status}` }); t.status = status; t.updatedAt = now;
+        if (status === 'Completed' && !t.completedAt) t.completedAt = now;
+        commit(); renderTasks(); DocExpiry.notify();
+    },
+    async remove(id) {
+        const i = window.serviceTasks.findIndex(x => x.id === id); if (i < 0) return;
+        const [row] = window.serviceTasks.splice(i, 1);
+        commit(); renderTasks(); DocExpiry.notify();
+        UI.toast('Request deleted.', { type: 'info', action: { label: 'Undo', fn: () => { window.serviceTasks.splice(i, 0, row); commit(); renderTasks(); } } });
+    },
+    /** A new customer becomes a client: the client form opens pre-filled, and the request is linked once saved. */
+    convert(id) {
+        const t = window.serviceTasks.find(x => x.id === id); if (!t || !t.prospect) return;
+        openClientModal();
+        setVal('modalClientName', t.prospect.name); setVal('modalClientMobile', t.prospect.mobile || '');
+        Tasks.pendingConvert = id;
+    },
+    afterClientSaved(name) {
+        const t = Tasks.pendingConvert && window.serviceTasks.find(x => x.id === Tasks.pendingConvert);
+        Tasks.pendingConvert = null;
+        if (!t || !t.prospect || t.prospect.name.toLowerCase() !== name.toLowerCase()) return;
+        t.clientName = name; t.log.push({ at: new Date().toISOString(), text: 'Converted to client' }); t.prospect = null;
+        commit();
+    },
+    whatsapp(id) {
+        const t = window.serviceTasks.find(x => x.id === id); if (!t) return;
+        const c = t.clientName ? State.client(t.clientName) : null, mobile = c ? c.mobile : (t.prospect || {}).mobile;
+        if (!mobile) return UI.toast('No mobile number for this customer.', { type: 'warn' });
+        const text = `Dear ${Tasks.who(t)}, regarding your ${t.service} request: status is "${t.status}".${t.notes ? ' ' + t.notes : ''} Thank you.`;
+        window.open(`https://wa.me/${Phone.wa(mobile)}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    }
+};
+function renderTasks() {
+    const body = $('tasksBody'); if (!body) return;
+    const st = val('taskFilterStatus') || 'open', sv = val('taskFilterService'), q = (val('taskSearch') || '').toLowerCase(), today = Dates.today();
+    let rows = window.serviceTasks.slice();
+    if (st === 'open') rows = rows.filter(t => DESK.open(t.status)); else if (st) rows = rows.filter(t => t.status === st);
+    if (sv) rows = rows.filter(t => t.service === sv);
+    if (q) rows = rows.filter(t => [Tasks.who(t), t.service, t.notes, t.assignee, (t.prospect || {}).mobile].join(' ').toLowerCase().includes(q));
+    rows.sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999') || (b.createdAt || '').localeCompare(a.createdAt || ''));
+    const open = window.serviceTasks.filter(t => DESK.open(t.status)), month = today.slice(0, 7);
+    setText('taskStatOpen', open.length);
+    setText('taskStatNew', window.serviceTasks.filter(t => t.status === 'New').length);
+    setText('taskStatOverdue', open.filter(t => t.due && t.due < today).length);
+    setText('taskStatDone', window.serviceTasks.filter(t => t.status === 'Completed' && (t.completedAt || '').slice(0, 7) === month).length);
+    UI.paged('tasks', body, rows, t => {
+        const late = DESK.open(t.status) && t.due && t.due < today;
+        return `<tr data-row="${esc(t.id)}">
+        <td class="p-3 font-mono text-[11px]">${esc((t.createdAt || '').slice(0, 10))}</td>
+        <td class="p-3"><div class="font-bold">${esc(Tasks.who(t))}</div>${t.prospect ? `<div class="text-[10px] text-slate-500">New customer${t.prospect.mobile ? ' &bull; ' + esc(t.prospect.mobile) : ''}</div>` : ''}${t.notes ? `<div class="text-[10px] text-slate-500 truncate max-w-xs" title="${esc(t.notes)}">${esc(t.notes)}</div>` : ''}</td>
+        <td class="p-3"><span class="ts-badge ts-badge-info">${esc(t.service)}</span></td>
+        <td class="p-3 font-mono ${late ? 'text-rose-500 font-bold' : ''}">${esc(t.due ? Dates.display(t.due) : '-')}</td>
+        <td class="p-3"><select class="ts-input ts-input-sm" data-desk-status="${esc(t.id)}" aria-label="Status">${DESK.opts(DESK.STATUSES, t.status)}</select></td>
+        <td class="p-3 text-right font-mono">${t.fee ? Money.fmt(t.fee) : '-'}</td>
+        <td class="p-3 text-center whitespace-nowrap">${t.prospect ? `<button type="button" data-desk="task-convert" data-id="${esc(t.id)}" class="ts-chip-btn" title="Create a client from this customer"><i class="fa-solid fa-user-plus"></i> Make client</button>` : ''}
+            ${deskBtn('task-wa', t.id, 'fa-brands fa-whatsapp', 'WhatsApp update')}${deskBtn('task-edit', t.id, 'fa-solid fa-pen', 'Edit')}${deskBtn('task-delete', t.id, 'fa-solid fa-trash', 'Delete')}</td></tr>`;
+    }, 7, st === 'open' ? 'No open requests. Add one with New Request.' : 'No requests match.');
+}
+
+/* ---- Documents ---- */
+const Docs = {
+    async edit(id, presetClient) {
+        const d = id ? window.clientDocuments.find(x => x.id === id) : { clientName: presetClient || window.activeClient || '', docType: 'Trade License', remindDays: DESK.remindDays() };
+        if (!d) return;
+        const r = await UI.dialog({ title: id ? 'Edit document' : 'Add client document', wide: true,
+            html: `<div class="grid sm:grid-cols-2 gap-3">
+                <label class="text-xs font-semibold">Client<select id="dcClient" class="ts-input mt-1">${DESK.clientOpts(d.clientName)}</select></label>
+                <label class="text-xs font-semibold">Document type<select id="dcType" class="ts-input mt-1">${DESK.opts(DESK.DOC_TYPES, d.docType)}</select></label>
+                <label class="text-xs font-semibold">Document number<input id="dcNo" class="ts-input mt-1" value="${esc(d.number || '')}"></label>
+                <label class="text-xs font-semibold">Holder / name on document<input id="dcHolder" class="ts-input mt-1" value="${esc(d.holder || '')}" placeholder="e.g. owner or partner name"></label>
+                <label class="text-xs font-semibold">Issue date<input id="dcIssue" type="date" class="ts-input mt-1" value="${esc(d.issue || '')}"></label>
+                <label class="text-xs font-semibold">Expiry date<input id="dcExpiry" type="date" class="ts-input mt-1" value="${esc(d.expiry || '')}"></label>
+                <label class="text-xs font-semibold">Remind me (days before expiry)<input id="dcRemind" type="number" min="1" max="365" class="ts-input mt-1" value="${esc(d.remindDays || DESK.remindDays())}"></label>
+                <label class="text-xs font-semibold">File (PDF or image, up to 3 MB)<input id="dcFile" type="file" accept=".pdf,image/*" class="ts-input mt-1">${d.fileName ? `<span class="text-[10px] text-slate-500">Current: ${esc(d.fileName)}. Choose a file only to replace it.</span>` : ''}</label>
+                <label class="text-xs font-semibold sm:col-span-2">Notes<textarea id="dcNotes" rows="2" class="ts-input mt-1">${esc(d.notes || '')}</textarea></label>
+            </div>`,
+            read: root => ({ client: root.querySelector('#dcClient').value, type: root.querySelector('#dcType').value, number: root.querySelector('#dcNo').value.trim(), holder: root.querySelector('#dcHolder').value.trim(), issue: root.querySelector('#dcIssue').value, expiry: root.querySelector('#dcExpiry').value, remind: root.querySelector('#dcRemind').value, notes: root.querySelector('#dcNotes').value.trim(), file: root.querySelector('#dcFile').files[0] || null }),
+            buttons: [{ label: 'Cancel', value: null }, { label: id ? 'Save' : 'Add document', value: 'ok', variant: 'primary' }] });
+        if (!r) return;
+        const f = r.data;
+        if (!f.client) return UI.toast('Choose a client.', { type: 'error' });
+        if (f.file && f.file.size > DocFiles.MAX) return UI.toast('That file is larger than 3 MB. Compress it or save a smaller scan.', { type: 'error', duration: 7000 });
+        Object.assign(d, { clientName: f.client, docType: f.type, number: f.number, holder: f.holder, issue: f.issue, expiry: f.expiry, remindDays: Math.max(1, Number(f.remind) || DESK.remindDays()), notes: f.notes, updatedAt: new Date().toISOString() });
+        if (!id) { d.id = uid('doc'); d.createdAt = d.updatedAt; window.clientDocuments.unshift(d); }
+        if (f.file) {
+            if (d.fileId) await DocFiles.remove(d.fileId, d.fileParts);
+            d.fileId = uid('file'); d.fileName = f.file.name; d.fileParts = Math.ceil(f.file.size * 1.37 / DocFiles.CHUNK) + 1;
+            const cloud = await DocFiles.put(d.fileId, f.file).catch(() => false);
+            d.fileInCloud = cloud;
+            if (!cloud && FirebaseAdapter.readConfig()) UI.toast('File saved on this device only. Sign in to the cloud and attach it again to see it on other devices.', { type: 'warn', duration: 8000 });
+        }
+        Audit.log(id ? 'Updated document' : 'Added document', `${f.type} ${f.number}`.trim(), f.client);
+        commit(); renderDocuments(); DocExpiry.notify();
+        UI.toast(id ? 'Document updated.' : 'Document added.');
+    },
+    async remove(id) {
+        const d = window.clientDocuments.find(x => x.id === id); if (!d) return;
+        if (!await UI.confirm({ title: 'Delete document?', message: `${d.docType} for ${d.clientName} will be deleted${d.fileName ? ', including the attached file' : ''}.`, confirmText: 'Delete', danger: true })) return;
+        window.clientDocuments.splice(window.clientDocuments.indexOf(d), 1);
+        if (d.fileId) DocFiles.remove(d.fileId, d.fileParts);
+        Audit.log('Deleted document', d.docType, d.clientName);
+        commit(); renderDocuments(); DocExpiry.notify();
+    },
+    whatsapp(id) {
+        const d = window.clientDocuments.find(x => x.id === id), c = d && State.client(d.clientName); if (!d) return;
+        if (!c || !c.mobile) return UI.toast('This client has no mobile number.', { type: 'warn' });
+        const n = DocExpiry.daysLeft(d);
+        const when = n === null ? '' : n < 0 ? `expired on ${Dates.display(d.expiry)}` : `expires on ${Dates.display(d.expiry)}`;
+        const text = `Dear ${c.name}, your ${d.docType}${d.number ? ' (' + d.number + ')' : ''}${d.holder ? ' for ' + d.holder : ''} ${when}. Please arrange the renewal and send us the new copy. Thank you.`;
+        window.open(`https://wa.me/${Phone.wa(c.mobile)}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+        d.lastReminded = Dates.today(); commit(); renderDocuments();
+    }
+};
+function renderDocuments() {
+    const body = $('docsBody'); if (!body) return;
+    const cl = val('docFilterClient'), st = val('docFilterState'), q = (val('docSearch') || '').toLowerCase();
+    const sel = $('docFilterClient'); if (sel && sel.options.length <= 1) sel.insertAdjacentHTML('beforeend', DESK.clientOpts(''));
+    const sel2 = $('loginFilterClient'); if (sel2 && sel2.options.length <= 1) sel2.insertAdjacentHTML('beforeend', DESK.clientOpts(''));
+    let rows = window.clientDocuments.slice();
+    if (cl) rows = rows.filter(d => d.clientName === cl);
+    if (st) rows = rows.filter(d => st === 'alert' ? ['expired', 'soon'].includes(DocExpiry.state(d)) : DocExpiry.state(d) === st);
+    if (q) rows = rows.filter(d => [d.clientName, d.docType, d.number, d.holder, d.notes].join(' ').toLowerCase().includes(q));
+    rows.sort((a, b) => (a.expiry || '9999').localeCompare(b.expiry || '9999'));
+    const k = DocExpiry.counts();
+    setText('docStatExpired', k.expired); setText('docStatSoon', k.soon); setText('docStatTotal', k.total);
+    setText('docStatClients', new Set(window.clientDocuments.map(d => d.clientName)).size);
+    UI.paged('docs', body, rows, d => `<tr data-row="${esc(d.id)}">
+        <td class="p-3 font-bold">${esc(d.clientName)}</td>
+        <td class="p-3">${esc(d.docType)}${d.holder ? `<div class="text-[10px] text-slate-500">${esc(d.holder)}</div>` : ''}</td>
+        <td class="p-3 font-mono">${esc(d.number || '-')}</td>
+        <td class="p-3 font-mono">${esc(d.issue ? Dates.display(d.issue) : '-')}</td>
+        <td class="p-3 font-mono">${esc(d.expiry ? Dates.display(d.expiry) : '-')}</td>
+        <td class="p-3">${DocExpiry.badge(d)}${d.lastReminded ? `<div class="text-[10px] text-slate-500 mt-0.5">Reminded ${esc(Dates.display(d.lastReminded))}</div>` : ''}</td>
+        <td class="p-3 text-center whitespace-nowrap">${d.fileId ? deskBtn('doc-view', d.id, 'fa-solid fa-eye', 'View file ' + (d.fileName || '')) : '<span class="text-[10px] text-slate-400 mr-1">No file</span>'}${deskBtn('doc-wa', d.id, 'fa-brands fa-whatsapp', 'Send renewal reminder')}${deskBtn('doc-edit', d.id, 'fa-solid fa-pen', 'Edit')}${deskBtn('doc-delete', d.id, 'fa-solid fa-trash', 'Delete')}</td></tr>`, 7, 'No documents yet. Add trade licenses, Emirates IDs, passports and certificates with Add Document.');
+    renderLogins();
+}
+
+/* ---- Portal logins ---- */
+const Logins = {
+    async edit(id, presetClient) {
+        const l = id ? window.clientLogins.find(x => x.id === id) : { clientName: presetClient || window.activeClient || '', portal: 'FTA EmaraTax', kind: 'userpass' };
+        if (!l) return;
+        let current = '';
+        if (id && l.secret) { if (!await LoginVault.unlock()) return; try { current = await LoginVault.dec(l.secret); } catch (e) { current = ''; } }
+        const r = await UI.dialog({ title: id ? 'Edit login' : 'Add client login', wide: true,
+            html: `<div class="grid sm:grid-cols-2 gap-3">
+                <label class="text-xs font-semibold">Client<select id="lgClient" class="ts-input mt-1">${DESK.clientOpts(l.clientName)}</select></label>
+                <label class="text-xs font-semibold">Portal<select id="lgPortal" class="ts-input mt-1">${DESK.opts(DESK.PORTALS, l.portal)}</select></label>
+                <fieldset class="sm:col-span-2"><legend class="text-xs font-semibold mb-1">Login type</legend>
+                    <div class="flex gap-2"><label class="ts-seg"><input type="radio" name="lgKind" value="userpass" ${l.kind !== 'uaepass' ? 'checked' : ''}><span><i class="fa-solid fa-key"></i> Username &amp; password</span></label>
+                    <label class="ts-seg"><input type="radio" name="lgKind" value="uaepass" ${l.kind === 'uaepass' ? 'checked' : ''}><span><i class="fa-solid fa-id-card"></i> UAE Pass</span></label></div></fieldset>
+                <div data-kind="userpass" class="sm:col-span-2 grid sm:grid-cols-2 gap-3 ${l.kind === 'uaepass' ? 'hidden' : ''}">
+                    <label class="text-xs font-semibold">Username / email<input id="lgUser" class="ts-input mt-1" autocomplete="off" value="${esc(l.username || '')}"></label>
+                    <label class="text-xs font-semibold">Password<input id="lgPass" type="password" class="ts-input mt-1" autocomplete="new-password" value="${esc(current)}"></label>
+                </div>
+                <div data-kind="uaepass" class="sm:col-span-2 grid sm:grid-cols-2 gap-3 ${l.kind === 'uaepass' ? '' : 'hidden'}">
+                    <label class="text-xs font-semibold">UAE Pass number (Emirates ID / mobile)<input id="lgUae" class="ts-input mt-1" autocomplete="off" value="${esc(l.uaePass || '')}" placeholder="784-XXXX-XXXXXXX-X or 05XXXXXXXX"></label>
+                    <label class="text-xs font-semibold">UAE Pass holder<input id="lgUaeName" class="ts-input mt-1" value="${esc(l.uaePassHolder || '')}" placeholder="Whose phone approves the login"></label>
+                </div>
+                <label class="text-xs font-semibold sm:col-span-2">Notes<input id="lgNotes" class="ts-input mt-1" value="${esc(l.notes || '')}" placeholder="e.g. OTP goes to owner's mobile"></label>
+            </div><p class="text-[11px] text-slate-500 mt-2"><i class="fa-solid fa-lock"></i> Passwords are encrypted with your master passphrase before saving.</p>`,
+            read: root => ({ client: root.querySelector('#lgClient').value, portal: root.querySelector('#lgPortal').value, kind: root.querySelector('input[name=lgKind]:checked').value, user: root.querySelector('#lgUser').value.trim(), pass: root.querySelector('#lgPass').value, uae: root.querySelector('#lgUae').value.trim(), uaeName: root.querySelector('#lgUaeName').value.trim(), notes: root.querySelector('#lgNotes').value.trim() }),
+            buttons: [{ label: 'Cancel', value: null }, { label: id ? 'Save' : 'Add login', value: 'ok', variant: 'primary' }] });
+        if (!r) return;
+        const f = r.data;
+        if (!f.client) return UI.toast('Choose a client.', { type: 'error' });
+        if (f.kind === 'userpass' && !f.user) return UI.toast('Type the username.', { type: 'error' });
+        if (f.kind === 'uaepass' && !f.uae) return UI.toast('Type the UAE Pass number.', { type: 'error' });
+        let secret = l.secret || null;
+        if (f.kind === 'userpass' && f.pass && f.pass !== current) { if (!await LoginVault.unlock()) return; secret = await LoginVault.enc(f.pass); }
+        if (f.kind === 'userpass' && !f.pass) secret = null;
+        Object.assign(l, { clientName: f.client, portal: f.portal, kind: f.kind, username: f.kind === 'userpass' ? f.user : '', secret: f.kind === 'userpass' ? secret : null, uaePass: f.kind === 'uaepass' ? f.uae : '', uaePassHolder: f.kind === 'uaepass' ? f.uaeName : '', notes: f.notes, updatedAt: new Date().toISOString() });
+        if (!id) { l.id = uid('lgn'); window.clientLogins.unshift(l); }
+        Audit.log(id ? 'Updated client login' : 'Added client login', l.portal, l.clientName);
+        commit(); renderLogins();
+        UI.toast(id ? 'Login updated.' : 'Login saved.');
+    },
+    async reveal(id) {
+        const l = window.clientLogins.find(x => x.id === id); if (!l || !l.secret) return;
+        if (!await LoginVault.unlock()) return;
+        let pass; try { pass = await LoginVault.dec(l.secret); } catch (e) { return UI.toast('This password was saved with a different master passphrase.', { type: 'error' }); }
+        const cell = document.querySelector(`[data-secret="${CSS.escape(id)}"]`);
+        if (cell) { cell.textContent = pass; cell.classList.add('ts-revealed'); setTimeout(() => { if (cell.isConnected) { cell.textContent = '••••••••'; cell.classList.remove('ts-revealed'); } }, 20000); }
+        Audit.log('Viewed client password', l.portal, l.clientName); Local.save();
+    },
+    async copy(id) {
+        const l = window.clientLogins.find(x => x.id === id); if (!l) return;
+        let text = l.kind === 'uaepass' ? l.uaePass : l.username;
+        if (l.kind === 'userpass' && l.secret) { if (!await LoginVault.unlock()) return; try { text = await LoginVault.dec(l.secret); } catch (e) { return; } }
+        try { await navigator.clipboard.writeText(text); UI.toast(l.kind === 'uaepass' ? 'UAE Pass number copied.' : 'Password copied. It is cleared from the clipboard in 30 seconds.'); if (l.kind === 'userpass') setTimeout(() => navigator.clipboard.writeText('').catch(() => {}), 30000); }
+        catch (e) { UI.toast('Copy was blocked by the browser. Use Show instead.', { type: 'warn' }); }
+    },
+    async remove(id) {
+        const l = window.clientLogins.find(x => x.id === id); if (!l) return;
+        if (!await UI.confirm({ title: 'Delete login?', message: `${l.portal} login for ${l.clientName} will be deleted.`, confirmText: 'Delete', danger: true })) return;
+        window.clientLogins.splice(window.clientLogins.indexOf(l), 1);
+        Audit.log('Deleted client login', l.portal, l.clientName);
+        commit(); renderLogins();
+    }
+};
+function renderLogins() {
+    const body = $('loginsBody'); if (!body) return;
+    const cl = val('loginFilterClient'), q = (val('loginSearch') || '').toLowerCase();
+    let rows = window.clientLogins.slice();
+    if (cl) rows = rows.filter(l => l.clientName === cl);
+    if (q) rows = rows.filter(l => [l.clientName, l.portal, l.username, l.uaePass, l.uaePassHolder, l.notes].join(' ').toLowerCase().includes(q));
+    rows.sort((a, b) => a.clientName.localeCompare(b.clientName) || a.portal.localeCompare(b.portal));
+    setText('vaultState', LoginVault.ready() ? (LoginVault.unlocked() ? 'Unlocked for 10 minutes' : 'Locked') : 'Not set up yet');
+    UI.paged('logins', body, rows, l => `<tr data-row="${esc(l.id)}">
+        <td class="p-3 font-bold">${esc(l.clientName)}</td>
+        <td class="p-3">${esc(l.portal)}</td>
+        <td class="p-3">${l.kind === 'uaepass' ? '<span class="ts-badge ts-badge-info"><i class="fa-solid fa-id-card"></i> UAE Pass</span>' : '<span class="ts-badge ts-badge-muted"><i class="fa-solid fa-key"></i> User / pass</span>'}</td>
+        <td class="p-3 font-mono">${esc(l.kind === 'uaepass' ? l.uaePass : l.username)}${l.kind === 'uaepass' && l.uaePassHolder ? `<div class="text-[10px] text-slate-500 font-sans">${esc(l.uaePassHolder)}</div>` : ''}</td>
+        <td class="p-3 font-mono">${l.kind === 'uaepass' ? '<span class="text-slate-400">Approve on phone</span>' : l.secret ? `<span data-secret="${esc(l.id)}">••••••••</span>` : '<span class="text-slate-400">Not saved</span>'}</td>
+        <td class="p-3 text-[11px] text-slate-500 max-w-xs truncate" title="${esc(l.notes || '')}">${esc(l.notes || '')}</td>
+        <td class="p-3 text-center whitespace-nowrap">${l.secret ? deskBtn('login-show', l.id, 'fa-solid fa-eye', 'Show password') : ''}${deskBtn('login-copy', l.id, 'fa-solid fa-copy', l.kind === 'uaepass' ? 'Copy UAE Pass number' : 'Copy password')}${deskBtn('login-edit', l.id, 'fa-solid fa-pen', 'Edit')}${deskBtn('login-delete', l.id, 'fa-solid fa-trash', 'Delete')}</td></tr>`, 7, 'No logins saved. Add FTA, MOHRE or other portal logins with Add Login.');
+}
+const deskBtn = (act, id, icon, title) => `<button type="button" data-desk="${act}" data-id="${esc(id)}" class="ts-icon-btn" title="${esc(title)}" aria-label="${esc(title)}"><i class="${icon}"></i></button>`;
+
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-desk]'); if (!b) return;
+    const id = b.dataset.id, a = b.dataset.desk;
+    ({ 'task-edit': () => Tasks.edit(id), 'task-delete': () => Tasks.remove(id), 'task-convert': () => Tasks.convert(id), 'task-wa': () => Tasks.whatsapp(id),
+        'doc-edit': () => Docs.edit(id), 'doc-delete': () => Docs.remove(id), 'doc-view': () => DocFiles.view(id), 'doc-wa': () => Docs.whatsapp(id),
+        'login-edit': () => Logins.edit(id), 'login-delete': () => Logins.remove(id), 'login-show': () => Logins.reveal(id), 'login-copy': () => Logins.copy(id) }[a] || (() => {}))();
+});
+document.addEventListener('change', e => {
+    const s = e.target.closest('[data-desk-status]'); if (s) return Tasks.setStatus(s.dataset.deskStatus, s.value);
+    const k = e.target.closest('input[name=lgKind]');
+    if (k) { const root = k.closest('.ts-dialog'); root.querySelectorAll('[data-kind]').forEach(el => el.classList.toggle('hidden', el.dataset.kind !== k.value)); }
+    const tc = e.target.closest('#tkClient'); if (tc) tc.closest('.ts-dialog').querySelector('#tkProspect').classList.toggle('hidden', !!tc.value);
+});
+
+
 /* ---------- 11e. Billing: payment ledger, fee invoices, statements, bank import, receipts ---------- */
 const PAY_METHODS = ['Bank transfer', 'Cash', 'Cheque', 'Card', 'Opening balance', 'Other'];
 const Billing = {
     /** Amounts already billed in an earlier report can be excluded so they are not counted twice. */
-    carried(r) { return Money.round(Money.num(r.prevFilingCharges) + (r.vatPayer === 'me' ? Math.min(Math.max(Money.num(r.netVatWhole), 0), Math.max(Money.num(r.prevBal), 0)) : 0)); },
-    settlementBilled(r) { if (r.feeInvoiceId && window.feeInvoices.some(f => f.id === r.feeInvoiceId)) return 0; return Money.round(Money.num(r.totalAmountDue) - (r.carriedBilled ? Billing.carried(r) : 0)); },
+    /** VAT carried in from an earlier report that already billed it (automatic since v7; "already billed" tick for older reports). */
+    carriedVat(r) { return r.vatPayer === 'me' && (r.carriedBilled || r.prevBalBilled) ? Math.min(Math.max(Money.num(r.netVatWhole), 0), Math.max(Money.num(r.prevBal), 0)) : 0; },
+    carried(r) { return Money.round((r.carriedBilled ? Money.num(r.prevFilingCharges) : 0) + Billing.carriedVat(r)); },
+    settlementBilled(r) { if (r.feeInvoiceId && window.feeInvoices.some(f => f.id === r.feeInvoiceId)) return 0; return Money.round(Money.num(r.totalAmountDue) - Billing.carried(r)); },
     /** Everything billed to a client: saved settlements (unless replaced by a fee invoice) plus fee invoices. */
     docs(name) {
         const out = [];
@@ -4053,7 +4880,7 @@ const FeeInvoices = {
         if (Money.num(r.filingCharges)) lines.push({ desc: `VAT return filing charges, ${period}`, qty: 1, rate: Money.num(r.filingCharges), vatable: true });
         if (Money.num(r.prevFilingCharges) && !r.carriedBilled) lines.push({ desc: 'Previous filing charges', qty: 1, rate: Money.num(r.prevFilingCharges), vatable: true });
         if (Money.num(r.bankCharges)) lines.push({ desc: 'Bank charges for tax payment', qty: 1, rate: Money.num(r.bankCharges), vatable: false });
-        if (r.vatPayer === 'me' && Money.num(r.netVatWhole) > 0) lines.push({ desc: `VAT paid to the FTA on your behalf, ${period}`, qty: 1, rate: Money.num(r.netVatWhole) - (r.carriedBilled ? Math.min(Money.num(r.netVatWhole), Math.max(Money.num(r.prevBal), 0)) : 0), vatable: false });
+        if (r.vatPayer === 'me' && Money.num(r.netVatWhole) > 0) lines.push({ desc: `VAT paid to the FTA on your behalf, ${period}`, qty: 1, rate: Money.round(Money.num(r.netVatWhole) - Billing.carriedVat(r)), vatable: false });
         if (!lines.length) return UI.toast('This report has no charges to invoice.', { type: 'info' });
         FeeInvoices.edit(null, { clientName: r.clientName, date: Dates.today(), lines, notes: `Settlement ${period}`, settlementId: r.id });
     },
@@ -4225,7 +5052,8 @@ const Print = {
         Print.open('VAT Settlement ' + r.clientName, `<h1>${Print.l('VAT Settlement Statement')}</h1>
             <div class="meta"><div>${Print.l('Client')}<b>${esc(r.clientName)}</b></div><div>${Print.l('TRN')}<b>${esc(c.trn || '-')}</b></div><div>${Print.l('Tax period')}<b>${esc((r.from || 'Start') + ' to ' + (r.to || 'Present'))}</b></div></div>
             <table><tr><th></th><th>${Print.l('Before VAT')}</th><th>${Print.l('VAT')}</th></tr>
-            ${Print.row('Sales (output tax)', r.salesBefore, r.salesVat)}${Print.row('Imports (deducted)', r.importBefore, -Money.num(r.importVat))}${Print.row('Expenses (input tax)', r.expensesBefore, r.expensesVat)}
+            ${(() => { const x = settlementRc(r); return Print.row('Sales (output tax)', r.salesBefore, r.salesVat) + Print.row('Imported goods (Box 6)', x.importsTotalBefore, x.importsTotalVat) + Print.row('Reverse charge (Box 3)', x.rcTotalBefore, x.rcTotalVat)
+                + Print.row('VAT declared on imports / reverse charge', '', x.rcmVat) + Print.row('Expenses (input tax)', r.expensesBefore, r.expensesVat) + Print.row('VAT recovered on imports / reverse charge', '', -Money.num(x.rcmInput)); })()}
             ${Print.row('Net VAT for the period', '', r.netVatPeriod)}${Print.row('Previous balance', '', r.prevBal)}<tr class="tot"><td>${Print.l('Net VAT payable')}</td><td></td><td class="n">${Money.fmt(r.netVatWhole)}</td></tr></table>
             <table>${Print.row('Bank charges', undefined, r.bankCharges)}${Print.row('Filing charges', undefined, r.filingCharges)}${Print.row('Previous filing charges', undefined, r.prevFilingCharges)}<tr class="tot"><td>${Print.l('Total amount due')}</td><td class="n">${Money.aed(r.totalAmountDue)}</td></tr></table>`);
     },
@@ -4953,7 +5781,7 @@ const ReturnFile = {
         }
         if (parts.settlement) {
             const saved = Filing.savedReport(c, { from, to });
-            const v = saved || Tax.settlement({ sales: Reports.sales(client, from, to), purchases: Reports.purchases(client, from, to), importBefore: 0, importVat: 0, prevBal: 0, bankCharges: 0, filingCharges: 0, prevFilingCharges: 0, vatPayer: 'me' });
+            const v = saved || { from, to, ...Tax.settlement({ sales: Reports.sales(client, from, to), purchases: Reports.purchases(client, from, to), importBefore: 0, importVat: 0, prevBal: 0, bankCharges: 0, filingCharges: 0, prevFilingCharges: 0, vatPayer: 'me' }) };
             add(existing => settlementPdf(v, client, period, saved ? `Saved: ${(saved.savedAt || '').slice(0, 10)}` : 'From invoices (not saved)', '', existing || ReturnFile.firstPage(doc)));
         }
         if (parts.fee && fee) add(existing => FeeInvoices.pdf(fee, existing || ReturnFile.firstPage(doc)));
@@ -5240,7 +6068,7 @@ function receivableRows() {
     return window.clientsList.map(c => {
         const due = Billing.billedFor(c.name), paid = Billing.paid(c.name);
         const reports = (window.savedSettlements || []).filter(r => r.clientName === c.name);
-        return { c, due, paid, balance: Money.round(due - paid), carried: reports.length > 1 && reports.some(r => !r.carriedBilled && (Money.num(r.prevBal) > 0 || Money.num(r.prevFilingCharges) > 0)) };
+        return { c, due, paid, balance: Money.round(due - paid), carried: reports.length > 1 && reports.some(r => !r.carriedBilled && ((Money.num(r.prevBal) > 0 && !r.prevBalFrom) || Money.num(r.prevFilingCharges) > 0)) };
     }).filter(r => !r.c.disabled || r.due || r.paid);
 }
 function renderReceivablesTable() {
@@ -5323,6 +6151,7 @@ function saveClientRecord(e) {
     Filing.sync(target);
     if (!window.activeClient) window.activeClient = name;
     Audit.log(existing ? 'Updated client' : 'Added client', name, name);
+    if (!existing) Tasks.afterClientSaved(name);
     commit();
     UI.closeModal('clientModal');
     App.refresh();
@@ -5335,7 +6164,7 @@ const Clients = {
         window.allSalesInvoices.forEach(r => { if (r.clientName === oldName) r.clientName = name; });
         (window.savedSettlements || []).forEach(r => { if (r.clientName === oldName) r.clientName = name; });
         window.suppliersDirectory.forEach(s => { if (s.clientName === oldName) s.clientName = name; });
-        [window.paymentLedger, window.feeInvoices, window.customersDirectory, window.recurringTemplates].forEach(list => list.forEach(r => { if (r.clientName === oldName) r.clientName = name; }));
+        [window.paymentLedger, window.feeInvoices, window.customersDirectory, window.recurringTemplates, window.serviceTasks, window.clientDocuments, window.clientLogins].forEach(list => list.forEach(r => { if (r.clientName === oldName) r.clientName = name; }));
         (window.workflowSettings.bankRules || []).forEach(r => { if (r.clientName === oldName) r.clientName = name; });
         Clients.movePayment(oldName, name);
         if (window.activeClient === oldName) window.activeClient = name;
@@ -5602,10 +6431,28 @@ const Health = {
 
 /* ---------- 12d. Cloud connection settings ---------- */
 const CloudSettings = {
-    load() { setVal('firebaseConfigInput', lsGet(KEYS.firebase) || ''); },
+    load() {
+        const raw = lsGet(KEYS.firebase);
+        setVal('firebaseConfigInput', raw && raw !== 'off' ? raw : '');
+        const cfg = FirebaseAdapter.readConfig(), u = CloudAuth.user();
+        setText('cloudUserEmail', u ? u.email : '');
+        const info = $('cloudProjectInfo');
+        if (info) info.textContent = cfg ? `Project: ${cfg.projectId}, workspace: ${FirebaseAdapter.workspace(cfg)}${raw ? '' : ' (built into this page)'}` : 'Not connected. Data is kept in this browser only.';
+    },
+    async signOut() {
+        await CloudAuth.signOut();
+        Audit.log('Signed out of cloud', '', ''); Local.save();
+        doLogout();
+        UI.toast('Signed out of the cloud on this browser.', { type: 'info' });
+    },
     async save() {
         const raw = val('firebaseConfigInput').trim();
-        if (!raw) { lsDel(KEYS.firebase); Sync.disconnect(); return UI.toast('Cloud connection removed. Data stays on this device.', { type: 'info' }); }
+        if (!raw) {
+            await CloudAuth.signOut();
+            if (window.TAXSNAP_CLOUD) lsSet(KEYS.firebase, 'off'); else lsDel(KEYS.firebase);
+            CloudAuth.applyForm(); CloudSettings.load();
+            return UI.toast('Cloud connection removed on this browser. Data stays on this device.', { type: 'info' });
+        }
         let cfg;
         try {
             const objText = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
@@ -5613,9 +6460,14 @@ const CloudSettings = {
             catch (e) { cfg = JSON.parse(objText.replace(/([{,]\s*)([A-Za-z_][\w]*)\s*:/g, '$1"$2":').replace(/'/g, '"').replace(/,\s*}/g, '}')); }
         } catch (e) { return UI.fieldError('firebaseConfigInput', 'Could not read this. Paste the firebaseConfig object from the Firebase console.'); }
         if (!cfg.apiKey || !cfg.projectId) return UI.fieldError('firebaseConfigInput', 'The configuration needs at least apiKey and projectId.');
+        const keep = ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'workspace'];
+        cfg = Object.fromEntries(keep.filter(k => cfg[k]).map(k => [k, String(cfg[k])]));
         lsSet(KEYS.firebase, JSON.stringify(cfg));
         setVal('firebaseConfigInput', JSON.stringify(cfg));
-        if (await FirebaseAdapter.connectFromConfig(false)) UI.toast('Connecting to the cloud database...', { type: 'info' });
+        CloudAuth.applyForm(); CloudSettings.load();
+        if (CloudAuth.user() && await FirebaseAdapter.connectFromConfig(false)) return UI.toast('Connecting to the cloud database...', { type: 'info' });
+        await UI.dialog({ title: 'Cloud saved', html: '<p>Sign in with your Firebase email and password to start syncing. The sign-in screen now asks for an email.</p>', buttons: [{ label: 'Sign in now', value: true, variant: 'primary' }] });
+        doLogout();
     }
 };
 
@@ -5717,11 +6569,86 @@ const Auth = {
     },
     unlock() { document.body.classList.remove('locked'); App.afterUnlock(); }
 };
+/* Cloud sign-in: when a Firebase project is set up, the sign-in screen takes the Firebase email and password.
+   A successful sign-in also stores a PBKDF2 copy of the password on this device, so the screen can be
+   unlocked offline later; the cloud itself is only reached with a real Firebase session. */
+const CloudAuth = {
+    on: () => !!FirebaseAdapter.readConfig(),
+    user: () => (FirebaseAdapter.fb && FirebaseAdapter.fb.auth.currentUser) || null,
+    message(err) {
+        const c = (err && err.code) || '';
+        if (/invalid-credential|wrong-password|user-not-found|invalid-email|missing-password/.test(c)) return 'Incorrect email or password.';
+        if (/too-many-requests/.test(c)) return 'Too many attempts. Wait a few minutes, or reset the password.';
+        if (/network-request-failed/.test(c)) return 'No internet connection. Cloud sign-in needs internet.';
+        if (/user-disabled/.test(c)) return 'This account has been disabled in Firebase.';
+        if (/operation-not-allowed/.test(c)) return 'Email sign-in is not turned on in the Firebase project.';
+        return (err && err.message) || 'Cloud sign-in failed.';
+    },
+    /** Switches the sign-in form between "Username" (device login) and "Email" (cloud account). */
+    applyForm() {
+        const on = CloudAuth.on(), u = $('loginUser'); if (!u) return;
+        const lbl = u.closest('div').querySelector('label');
+        if (lbl) lbl.textContent = on ? 'Email' : 'Username';
+        u.type = on ? 'email' : 'text'; u.autocomplete = on ? 'email' : 'username';
+        const sub = document.querySelector('#loginCard p.text-xs'); if (sub) sub.textContent = on ? 'Sign in to your cloud workspace' : 'Please sign in to continue';
+        const badge = $('loginModeBadge');
+        if (badge) badge.innerHTML = on ? '<i class="fa-solid fa-cloud"></i> Cloud account' : '<i class="fa-solid fa-hard-drive"></i> This device only';
+    },
+    async signIn(email, pass) {
+        const cfg = FirebaseAdapter.readConfig();
+        const { auth, authMod } = await FirebaseAdapter.load(cfg);
+        await authMod.signInWithEmailAndPassword(auth, email, pass);
+    },
+    async afterSignIn() {
+        const ok = await FirebaseAdapter.connectFromConfig(false);
+        const u = CloudAuth.user(); setText('cloudUserEmail', u ? u.email : '');
+        return ok;
+    },
+    async signOut() {
+        Sync.disconnect();
+        const fb = FirebaseAdapter.fb;
+        if (fb && fb.auth.currentUser) { try { await fb.authMod.signOut(fb.auth); } catch (e) { /* already out */ } }
+        setText('cloudUserEmail', '');
+    },
+    /** Restores a remembered Firebase session on page load (no password needed while this browser tab is signed in). */
+    async resume() {
+        const cfg = FirebaseAdapter.readConfig(); if (!cfg) return false;
+        try {
+            const { auth } = await FirebaseAdapter.load(cfg);
+            await auth.authStateReady();
+            return !!auth.currentUser;
+        } catch (e) { console.warn('Cloud not reachable at start', e); return false; }
+    }
+};
 async function doLogin(e) {
     e.preventDefault();
     const u = val('loginUser').trim(), p = val('loginPass'), err = $('loginError');
     const show = m => { err.textContent = m; err.classList.remove('hidden'); };
     if (Date.now() < Auth.lockedUntil) return show(`Too many attempts. Try again in ${Math.ceil((Auth.lockedUntil - Date.now()) / 1000)} seconds.`);
+    if (CloudAuth.on()) {
+        const btn = document.querySelector('#loginCard button[type=submit]'); if (btn) btn.disabled = true;
+        try {
+            await CloudAuth.signIn(u, p);
+            lsSet(KEYS.creds, JSON.stringify(await Auth.makeRecord(u, p)));     // offline unlock later
+        } catch (x) {
+            const offline = x && /network-request-failed/.test(x.code || '') || (x && /Failed to fetch|import/i.test(x.message || ''));
+            const s = Auth.stored();
+            if (!(offline && s && await Auth.verify(u, p))) {
+                if (btn) btn.disabled = false;
+                show(CloudAuth.message(x));
+                const card = $('loginCard'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+                return;
+            }
+            UI.toast('No internet: opened with the data on this device. Changes sync when you sign in online.', { type: 'warn', duration: 8000 });
+        }
+        if (btn) btn.disabled = false;
+        try { sessionStorage.setItem('taxsnap_auth', '1'); sessionStorage.setItem('taxsnap_user', u); } catch (x) { /* blocked */ }
+        setVal('loginPass', ''); err.classList.add('hidden');
+        Audit.log('Signed in (cloud)', u, ''); Local.save();
+        Auth.unlock();
+        if (CloudAuth.user()) CloudAuth.afterSignIn();
+        return;
+    }
     if (await Auth.verify(u, p)) {
         Auth.fails = 0;
         const s = Auth.stored();
@@ -5741,6 +6668,17 @@ async function doLogin(e) {
 }
 /** Forgot password: clears only the saved login on this browser so the default login works again. Data is not touched. */
 async function forgotLogin() {
+    if (CloudAuth.on()) {
+        const r = await UI.dialog({ title: 'Reset cloud password', html: `<p>Firebase will email a password reset link to this address.</p><label class="text-xs font-semibold block mt-2">Email<input type="email" id="resetEmail" class="ts-input mt-1" value="${esc(val('loginUser'))}"></label>`,
+            read: root => root.querySelector('#resetEmail').value.trim(), buttons: [{ label: 'Cancel', value: null }, { label: 'Send reset email', value: 'go', variant: 'primary' }] });
+        if (!r || !r.data) return;
+        try {
+            const { auth, authMod } = await FirebaseAdapter.load(FirebaseAdapter.readConfig());
+            await authMod.sendPasswordResetEmail(auth, r.data);
+            UI.toast('If that email has an account, a reset link is on its way. Check spam too.', { duration: 8000 });
+        } catch (x) { UI.toast(CloudAuth.message(x), { type: 'error', duration: 7000 }); }
+        return;
+    }
     const s = Auth.stored();
     if (!s) return UI.dialog({ title: 'Forgot password', html: `<p>This browser still uses the default login, username <b>${esc(Auth.DEFAULT_USER)}</b>. If you changed it somewhere else (another browser, device or the offline file), that change does not apply here.</p>`, buttons: [{ label: 'OK', value: true, variant: 'primary' }] });
     const ok = await UI.dialog({
@@ -5771,7 +6709,7 @@ async function changeCredentials(e) {
 }
 
 /* ---------- 13. App shell ---------- */
-const RENDERERS = { dashboard: renderDashboard, capture: renderPurchaseTable, sales: renderSalesTable, reports: renderVatReports, nonvatreports: renderNonVatReports, salesreports: renderSalesReports, vatsettlement: renderVatSettlementReport, form201: renderForm201, compliance: renderComplianceTable, receivables: renderReceivablesTable, billing: renderBilling, corptax: renderCorpTax, help: renderTutorial, clients: renderClientsTable, suppliers: () => { renderSuppliersTable(); renderCustomers(); }, settings: () => { Health.render(); renderRestorePoints(); MoreSettings.render(); } };
+const RENDERERS = { tasks: () => { const s = $('taskFilterService'); if (s && s.options.length <= 1) s.insertAdjacentHTML('beforeend', DESK.opts(DESK.SERVICES)); renderTasks(); }, documents: () => { setVal('docRemindDays', DESK.remindDays()); renderDocuments(); }, dashboard: renderDashboard, capture: renderPurchaseTable, sales: renderSalesTable, reports: renderVatReports, nonvatreports: renderNonVatReports, salesreports: renderSalesReports, vatsettlement: renderVatSettlementReport, form201: renderForm201, compliance: renderComplianceTable, receivables: renderReceivablesTable, billing: renderBilling, corptax: renderCorpTax, help: renderTutorial, clients: renderClientsTable, suppliers: () => { renderSuppliersTable(); renderCustomers(); }, settings: () => { Health.render(); renderRestorePoints(); MoreSettings.render(); } };
 const VALID_TABS = Object.keys(RENDERERS);
 function activeTab() { const el = document.querySelector('.tab-content.active'); return el ? el.id.replace('tab-', '') : 'dashboard'; }
 function switchTab(tabId) {
@@ -5800,12 +6738,12 @@ const App = {
         State.fixActiveClient();
         App.populateClients();
         applyWorkflowSettingsToUI();
-        checkComplianceAlerts();
+        checkComplianceAlerts(); DocExpiry.notify();
         const wa = $('whatsappTemplate'); if (wa && document.activeElement !== wa) wa.value = window.whatsappTemplateText;
         if (full && !val('editingSalesId') && !val('salesCustomerName') && window.workflowSettings.defaultCashCustomer) setVal('salesCustomerName', 'Cash');
         App.renderActive();
     },
-    afterUnlock() { App.renderActive(); setTimeout(Tutorial.offer, 2500); },
+    afterUnlock() { App.renderActive(); DocExpiry.notify(); setTimeout(Tutorial.offer, 2500); },
     bindEvents() {
         const handlers = {
             more: id => { UI.limits[id] = (UI.limits[id] || PAGE_SIZE) + PAGE_SIZE; App.renderActive(); },
@@ -5818,6 +6756,7 @@ const App = {
             'reactivate-client': id => { const c = window.clientsList.find(x => x.id === id); if (c) { c.disabled = false; commit(); App.refresh(); UI.toast(`${c.name} reactivated.`); } },
             'edit-supplier': id => openSupplierModal(id), 'delete-supplier': confirmDeleteSupplier,
             'reactivate-supplier': id => { const s = window.suppliersDirectory.find(x => x.id === id); if (s) { s.disabled = false; commit(); renderSuppliersTable(); UI.toast(`${s.name} reactivated.`); } },
+            'vat-paid': id => toggleVatPaid(id), 'add-rc-entry': kind => addRcEntry(kind),
             'filing-cell': id => Filing.openCell(id), 'filing-quick': id => Filing.quick(id),
             whatsapp: id => { const c = window.clientsList.find(x => x.id === id); if (c) sendWhatsAppReminder(c); },
             'close-preview': () => Capture.close(),
@@ -5909,7 +6848,17 @@ const App = {
         let authed = false; try { authed = sessionStorage.getItem('taxsnap_auth') === '1'; } catch (x) { /* blocked */ }
         if (authed) { document.body.classList.remove('locked'); setTimeout(BackupReminder.check, 3000); }
         const loading = $('appLoading'); if (loading) loading.remove();
-        if (cloud) FirebaseAdapter.connectFromConfig();    // local data is already on screen; the cloud joins when ready
+        CloudAuth.applyForm();
+        if (cloud) {                                          // local data is already on screen; the cloud joins once a Firebase session exists
+            CloudAuth.resume().then(signed => {
+                CloudSettings.load();
+                if (signed && authed) CloudAuth.afterSignIn();
+                else if (!signed && authed) {
+                    if (navigator.onLine) { doLogout(); const e = $('loginError'); if (e) { e.textContent = 'Please sign in again to sync with the cloud.'; e.classList.remove('hidden'); } }
+                    else Sync.status();                      // offline: keep working on this device's data
+                }
+            });
+        }
     }
 };
 /* Phones: a Menu button that lists every screen as a grid, so nothing hides at the end of the scrolling strip. */
@@ -5972,12 +6921,15 @@ Object.assign(window, {
     exportVatReportPdf: Exports.vatPdf, exportNonVatPdf: Exports.nonVatPdf, exportSalesSummaryPdf: Exports.salesPdf, exportVatSettlementPdf, exportForm201Pdf,
     resetVatReportFilters: () => { Reports.clearFilters('vatReport', 'vatReportFilterSearch'); renderVatReports(); }, resetNonVatReportFilters: () => { Reports.clearFilters('nonVatReport', 'nonVatReportFilterSearch'); renderNonVatReports(); }, resetSalesReportFilters: () => { Reports.clearFilters('salesReport', 'salesReportFilterSearch'); renderSalesReports(); },
     resetForm201Filters: () => { Reports.clearFilters('form201'); setVal('f201ImportAmount', '0.00'); setVal('f201ImportVat', '0.00'); renderForm201(); },
-    calcSettlementValues, resetSettlementFilters, saveSettlementReport, cancelSettlementEdit, closeSettlementView,
+    calcSettlementValues, resetSettlementFilters, prevBalTyped, useCarried, toggleVatPaid, saveSettlementReport, cancelSettlementEdit, closeSettlementView,
     openClientModal, closeClientModal, handleFrequencyChange, autoPopulateQuarterlyMonths, saveClientRecord, editClient: id => openClientModal(id),
     openSupplierModal, closeSupplierModal, toggleSupplierClientSelect, saveSupplierRecord, editSupplier: id => openSupplierModal(id),
     clearAllPurchases: () => clearDataset('purchases'), clearAllSales: () => clearDataset('sales'), clearAllClients: () => clearDataset('clients'), clearAllSuppliers: () => clearDataset('suppliers'),
     downloadManualBackup, restoreJsonBackup, restoreManualBackup, gdSaveClientId, gdToggleAuto, gdSaveBackup, gdRestoreBackup, saveCloudConfig: () => CloudSettings.save(),
-    doLogin, doLogout, changeCredentials, forgotLogin,
+    renderTasks, renderDocuments, renderLogins, newTask: () => Tasks.edit(null), newDocument: () => Docs.edit(null), newLogin: () => Logins.edit(null),
+    enableDocAlerts: () => DocExpiry.enableDesktop(), lockLogins: () => { LoginVault.lock(); renderLogins(); UI.toast('Logins locked.', { type: 'info' }); },
+    saveDocRemindDays: () => { const n = Math.max(1, Math.min(365, Number(val('docRemindDays')) || 30)); window.workflowSettings.docRemindDays = n; commit(); renderDocuments(); DocExpiry.notify(); },
+    doLogin, doLogout, changeCredentials, forgotLogin, cloudSignOut: () => CloudSettings.signOut(),
     renderBilling, renderCorpTax, recordPayment: () => Billing.recordPayment(window.activeClient), newFeeInvoice: () => FeeInvoices.edit(null), generateRetainers: () => FeeInvoices.retainers(),
     importBankStatement: e => BankImport.importFile(e), bulkPdf: () => BulkPdf.run(), bulkReminders: () => Messages.bulk(),
     statementPdf: () => Billing.statementPdf(val('statementClient') || window.activeClient), statementPrint: () => Print.statement(val('statementClient') || window.activeClient),
@@ -5987,7 +6939,7 @@ Object.assign(window, {
     downloadEncryptedBackup, resetImportMappings: () => { window.workflowSettings.importMappings = {}; commit(); MoreSettings.render(); UI.toast('Saved column layouts cleared.'); },
     renderAudit: debounce(() => AuditView.render(), 120), exportAudit: () => AuditView.exportExcel(), syncSheets: () => Sheets.push(false), toggleSheetsAuto: () => { lsSet(Sheets.AUTO, $('sheetsAuto').checked ? '1' : '0'); },
     openSearch: () => Search.open(), showShortcuts: () => Shortcuts.help(), openTutorial: () => Tutorial.open(0), openReturnFile: () => ReturnFile.open(),
-    TaxSnap: { version: APP_VERSION, Money, Dates, Tax, Excel, State, Sync, Meta, Local, RestorePoints, Phone, Compliance, Filing, Health, Auth, App, UI, Billing, FeeInvoices, BankImport, Merge, Vault, OCR, CorpTax, Locks, Audit, Bulk, Recurring, Messages, Search, VAT_CATS, Tutorial, TUTORIAL, ReturnFile }
+    TaxSnap: { version: APP_VERSION, Money, Dates, Tax, Excel, State, Sync, Meta, Local, RestorePoints, Phone, Compliance, Filing, Health, Auth, CloudAuth, FirebaseAdapter, Tasks, Docs, Logins, LoginVault, DocExpiry, DocFiles, Carry, App, UI, Billing, FeeInvoices, BankImport, Merge, Vault, OCR, CorpTax, Locks, Audit, Bulk, Recurring, Messages, Search, VAT_CATS, Tutorial, TUTORIAL, ReturnFile }
 });
 
 /* ---------- Boot ---------- */
