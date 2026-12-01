@@ -499,7 +499,27 @@ html.dark .sync-local { background: rgba(148,163,184,.12) !important; color: #b8
     #setImportBefore, #setImportVat, #setRcBefore, #setRcVat { width: 5.4rem !important; }
     #tab-vatsettlement .grid-cols-\[1fr_auto_auto\] > span { min-width: 0; overflow-wrap: anywhere; }
     #tab-settings button { white-space: normal; max-width: 100%; }
-}</style>
+}
+/* v7.1: header client picker, client cards, filed-by-client squares */
+.ts-visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; border: 0 !important; }
+.ts-picker { position: relative; min-width: 15rem; }
+.ts-picker input { width: 100%; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: .15rem 1.4rem .15rem .2rem !important; font-size: .75rem; font-weight: 700; color: var(--ink) !important; }
+.ts-picker input:focus { box-shadow: none !important; }
+.ts-picker-icon { position: absolute; right: .3rem; top: 50%; transform: translateY(-50%); font-size: .7rem; color: var(--muted); pointer-events: none; }
+.ts-picker-list { position: absolute; left: -.75rem; top: calc(100% + .55rem); width: min(26rem, 90vw); max-height: 22rem; overflow-y: auto; z-index: 120; padding: .35rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 24px 50px -18px rgba(2,6,23,.65); }
+html.dark .ts-picker-list { background: rgba(13,20,36,.97); backdrop-filter: blur(16px); }
+.ts-picker-item { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: .75rem; text-align: left; padding: .5rem .65rem; border-radius: 10px; font-size: .78rem; font-weight: 600; color: var(--ink); }
+.ts-picker-item small { font-size: 10px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+.ts-picker-item.is-hi, .ts-picker-item:hover { background: rgba(16,185,129,.14); }
+.ts-picker-item.is-current span::after { content: ' \2713'; color: #10b981; }
+.ts-picker-more { padding: .5rem .65rem; font-size: 11px; color: var(--muted); }
+@media (max-width: 640px) { .ts-picker { min-width: 10rem; } }
+button.filing-stat { cursor: pointer; transition: transform .12s, box-shadow .12s; }
+button.filing-stat:hover { transform: translateY(-1px); }
+.filing-stat.ts-card-on { outline: 2px solid #10b981; box-shadow: 0 0 0 4px var(--ring); }
+.filing-byclient { background: rgba(14,165,233,.16) !important; color: #38bdf8 !important; border-color: rgba(14,165,233,.45) !important; }
+html.light .filing-byclient { background: #e0f2fe !important; color: #0369a1 !important; }
+</style>
 </head>
 <body class="locked bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col antialiased">
 
@@ -1463,9 +1483,18 @@ html.dark .sync-local { background: rgba(148,163,184,.12) !important; color: #b8
                         <i class="fa-solid fa-user-plus"></i> Add New Client
                     </button>
                 </div>
+                <div id="clientCards" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
 
                 <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-                    <label class="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer"><input type="checkbox" id="clientsShowInactive" onchange="renderClientsTable()" class="w-4 h-4"> Show inactive clients</label>
+                    <label class="hidden"><input type="checkbox" id="clientsShowInactive" onchange="renderClientsTable()" class="w-4 h-4"> Show inactive clients</label>
+                    <div class="flex flex-wrap gap-3 items-end">
+                        <div class="flex-1 min-w-[12rem]"><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="clientSearch">Search</label><input id="clientSearch" oninput="renderClientsTable()" placeholder="Name, TRN or mobile..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs"></div>
+                        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="clientStatusFilter">Status</label><select id="clientStatusFilter" onchange="document.getElementById('clientCardFilter').value='';renderClientsTable()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="active">Active</option><option value="inactive">Inactive</option><option value="all">All</option></select></div>
+                        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="clientVatFilter">VAT</label><select id="clientVatFilter" onchange="renderClientsTable()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="">Any</option><option value="registered">Registered</option><option value="deregistered">Deregistered</option><option value="none">No VAT</option></select></div>
+                        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1" for="clientEmirateFilter">Emirate</label><select id="clientEmirateFilter" onchange="renderClientsTable()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-semibold"><option value="">All</option><option>Abu Dhabi</option><option>Dubai</option><option>Sharjah</option><option>Ajman</option><option>Umm Al Quwain</option><option>Ras Al Khaimah</option><option>Fujairah</option></select></div>
+                        <input type="hidden" id="clientCardFilter" value="">
+                        <span id="clientCount" class="text-[11px] text-slate-500 self-center"></span>
+                    </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -1971,7 +2000,7 @@ html.dark .sync-local { background: rgba(148,163,184,.12) !important; color: #b8
                         </table>
                     </div>
                     <div class="filing-legend">
-                        <span><i class="fa-solid fa-circle-check text-emerald-600"></i>Filed</span><span><i class="fa-solid fa-circle-exclamation text-rose-600"></i>Overdue</span><span><i class="fa-solid fa-hourglass-half text-amber-600"></i>Due within 30 days</span><span><i class="fa-solid fa-circle text-sky-600"></i>Open, due later</span><span><i class="fa-solid fa-clock text-slate-400"></i>Period not ended</span><span><i class="fa-solid fa-minus text-slate-400"></i>Before tracking began</span>
+                        <span><i class="fa-solid fa-circle-check text-emerald-600"></i>Filed</span><span><i class="fa-solid fa-user-check text-sky-500"></i>Filed by client</span><span><i class="fa-solid fa-circle-exclamation text-rose-600"></i>Overdue</span><span><i class="fa-solid fa-hourglass-half text-amber-600"></i>Due within 30 days</span><span><i class="fa-solid fa-circle text-sky-600"></i>Open, due later</span><span><i class="fa-solid fa-clock text-slate-400"></i>Period not ended</span><span><i class="fa-solid fa-minus text-slate-400"></i>Before tracking began</span>
                     </div>
                     <p class="text-[10px] text-slate-400">Columns show the month each tax period ends. VAT is due on the 28th of the following month; Corporate Tax by the end of the 9th month after the year end. Check any public-holiday extensions with the FTA. Select a cell to record or change a filing.</p>
                 </div>
@@ -2090,6 +2119,27 @@ html.dark .sync-local { background: rgba(148,163,184,.12) !important; color: #b8
                         <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Track VAT Filings From <span class="font-normal text-slate-400">(period end)</span></label>
                         <input type="month" id="modalClientTrackFrom" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none">
                     </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" for="modalClientVatReg">VAT Registration</label>
+                        <select id="modalClientVatReg" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none">
+                            <option value="registered">Registered for VAT</option>
+                            <option value="deregistered">Deregistered</option>
+                            <option value="none">Not registered (no VAT)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" for="modalClientStatus">Client Status</label>
+                        <select id="modalClientStatus" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive (client has left)</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="modalDeregWrap" class="hidden">
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" for="modalClientDeregDate">Deregistration Effective Date <span class="font-normal text-slate-400">(the final VAT return covers the period that includes this date; no returns after it)</span></label>
+                    <input type="date" id="modalClientDeregDate" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none">
                 </div>
 
                 <div class="flex justify-end space-x-2 pt-3">
@@ -2550,6 +2600,8 @@ const State = {
             c.vatStatus = c.vatStatus || 'Pending'; c.ctStatus = c.ctStatus || 'Pending'; c.vatFreq = c.vatFreq || 'Quarterly';
             c.emirate = c.emirate || 'Dubai'; c.ctEligible = c.ctEligible || 'Yes'; c.mobile = String(c.mobile ?? ''); c.trn = String(c.trn ?? '');
             c.disabled = !!c.disabled; c.ctYearEnd = c.ctYearEnd || 'December';
+            if (!['registered', 'deregistered', 'none'].includes(c.vatReg)) c.vatReg = 'registered';
+            c.vatDeregDate = Dates.normalize(c.vatDeregDate) || '';
             if (!Array.isArray(c.notes)) c.notes = [];
             if (!c.fees || typeof c.fees !== 'object') c.fees = { perFiling: 0, retainer: 0, bankCharge: 0 };
             if (!c.docs || typeof c.docs !== 'object') c.docs = {};
@@ -4204,7 +4256,23 @@ const Filing = {
         const filed = [...new Set((c.periods || []).map(p => Dates.monthIndex(p)).filter(i => i >= 0))];
         return (filed.length ? filed : [2, 5, 8, 11]).map(i => (i === 0 ? 12 : i)).sort((a, b) => a - b);   // 0-based filing month i: period ends in calendar month i
     },
-    isEnd: (c, type, ym) => Filing.endMonths(c, type).includes(Number(ym.slice(5, 7))),
+    isEnd: (c, type, ym) => Filing.endMonths(c, type).includes(Number(ym.slice(5, 7))) && Filing.liable(c, type, ym),
+    /** VAT status on the client: registered (default), deregistered (returns stop after the final one) or none (no VAT returns). */
+    hasVat: c => (c.vatReg || 'registered') !== 'none',
+    /** Final VAT return: the period that contains the deregistration date. */
+    finalVat(c) {
+        let ym = String(c.vatDeregDate || '').slice(0, 7); if (!ym) return '';
+        const ends = Filing.endMonths(c, 'VAT');
+        for (let i = 0; i < 12 && !ends.includes(Number(ym.slice(5, 7))); i++) ym = Filing.add(ym, 1);
+        return ym;
+    },
+    liable(c, type, ym) {
+        if (type !== 'VAT') return true;
+        if (!Filing.hasVat(c)) return false;
+        if (c.vatReg === 'deregistered') { const last = Filing.finalVat(c); return !last || ym <= last; }
+        return true;
+    },
+    vatLabel(c) { return !Filing.hasVat(c) ? 'No VAT' : c.vatReg === 'deregistered' ? `VAT deregistered${c.vatDeregDate ? ' ' + c.vatDeregDate : ''}` : 'VAT registered'; },
     length(c, type, ym) {
         if (type === 'CT') return 12;
         if (c.vatFreq === 'Monthly') return 1;
@@ -4325,10 +4393,10 @@ const Filing = {
         c.vatStatus = Filing.open(c, 'VAT', today).length ? 'Pending' : 'Completed'; c.vatDate = latest('VAT');
         c.ctStatus = Filing.open(c, 'CT', today).length ? 'Pending' : 'Completed'; c.ctDate = latest('CT');
     },
-    mark(c, type, ym, date, ref, lock = true) {
-        c.filings[`${type}:${ym}`] = { status: 'Completed', date: date || Dates.today(), ref: ref || '' };
+    mark(c, type, ym, date, ref, lock = true, by = '') {
+        c.filings[`${type}:${ym}`] = { status: 'Completed', date: date || Dates.today(), ref: ref || '', ...(by === 'client' ? { by: 'client' } : {}) };
         if (lock && type === 'VAT') Locks.lock(c, Filing.months(c, type, ym));
-        Audit.log('Marked filed', `${type} ${Filing.label(c, type, ym)}${lock && type === 'VAT' ? ', period locked' : ''}`, c.name);
+        Audit.log(by === 'client' ? 'Marked filed by client' : 'Marked filed', `${type} ${Filing.label(c, type, ym)}${lock && type === 'VAT' ? ', period locked' : ''}`, c.name);
         Filing.sync(c);
     },
     unmark(c, type, ym) { delete c.filings[`${type}:${ym}`]; Audit.log('Reopened filing', `${type} ${Filing.label(c, type, ym)}`, c.name); Filing.sync(c); },
@@ -4336,12 +4404,12 @@ const Filing = {
     parseId(id) { const [cid, type, ym] = id.split('|'); return { c: window.clientsList.find(x => x.id === cid), type, ym }; },
     savedReport(c, range) { return (window.savedSettlements || []).find(r => r.clientName === c.name && (r.from || '').slice(0, 7) === range.from && (r.to || '').slice(0, 7) === range.to); },
     /** One-click filing, dated today, with undo. */
-    quick(id) {
+    quick(id, by = '') {
         const { c, type, ym } = Filing.parseId(id); if (!c) return;
         const wasLocked = [...c.locks];
-        Filing.mark(c, type, ym);
+        Filing.mark(c, type, ym, '', '', true, by);
         Filing.changed();
-        UI.toast(`${c.name}: ${Filing.label(c, type, ym)} marked as filed${type === 'VAT' ? ' and its invoices locked' : ''}.`, { action: { label: 'Undo', fn: () => { Filing.unmark(c, type, ym); c.locks = wasLocked; Filing.changed(); } } });
+        UI.toast(`${c.name}: ${Filing.label(c, type, ym)} marked as filed${by === 'client' ? ' by the client' : ''}${type === 'VAT' ? ' and its invoices locked' : ''}.`, { action: { label: 'Undo', fn: () => { Filing.unmark(c, type, ym); c.locks = wasLocked; Filing.changed(); } } });
     },
     async openCell(id) {
         const { c, type, ym } = Filing.parseId(id); if (!c) return;
@@ -4357,20 +4425,21 @@ const Filing = {
         buttons.push({ label: rec ? 'Update' : 'Mark as filed', value: 'file', variant: 'primary' });
         const r = await UI.dialog({
             title: `${c.name}`, wide: true,
-            html: `<p><b>${type === 'CT' ? 'Corporate Tax' : 'VAT Return'}: ${esc(Filing.label(c, type, ym))}</b> <span class="ts-badge ts-badge-${meta[1]}">${meta[0]}</span>${locked ? ' <span class="ts-badge ts-badge-muted"><i class="fa-solid fa-lock mr-1"></i>Invoices locked</span>' : ''}</p>
+            html: `<p><b>${type === 'CT' ? 'Corporate Tax' : 'VAT Return'}: ${esc(Filing.label(c, type, ym))}</b> <span class="ts-badge ts-badge-${meta[1]}">${meta[0]}${rec && rec.by === 'client' ? ' by client' : ''}</span>${locked ? ' <span class="ts-badge ts-badge-muted"><i class="fa-solid fa-lock mr-1"></i>Invoices locked</span>' : ''}</p>
                 <p class="mt-1">Due ${esc(Filing.due(type, ym))}${Filing.due(type, ym) !== Filing.rawDue(type, ym) ? ` (moved from ${esc(Filing.rawDue(type, ym))}, a weekend or holiday)` : ''}${saved ? ` &bull; Settlement saved, total due ${Money.aed(saved.totalAmountDue)}` : ''}</p>
                 ${pen ? `<div class="ts-hint mt-2">${pen.late} day(s) late. Estimated penalty ${Money.aed(pen.total)}: late filing ${Money.aed(pen.filing)}${pen.tax ? `, late payment ${Money.aed(pen.payment)} on ${Money.aed(pen.tax)} VAT` : ' (save a settlement to estimate late-payment penalties)'}. Rates come from Workflow Settings; check them against the FTA.</div>` : ''}
                 ${docs.items.length ? `<div class="mt-3"><div class="text-xs font-semibold mb-1">Documents received (${docs.received.length}/${docs.items.length})</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1">${docs.items.map(d => `<label class="flex items-center gap-2 text-xs"><input type="checkbox" class="w-4 h-4" data-doc="${esc(d)}" ${docs.received.includes(d) ? 'checked' : ''}>${esc(d)}</label>`).join('')}</div></div>` : ''}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
                 <label class="block text-xs font-semibold">Date filed<input type="date" id="filingDate" class="ts-input mt-1" value="${esc(rec ? rec.date : Dates.today())}"></label>
                 <label class="block text-xs font-semibold">FTA reference (optional)<input type="text" id="filingRef" class="ts-input mt-1" value="${esc(rec ? rec.ref : '')}"></label></div>
+                <label class="flex items-center gap-2 text-xs mt-2"><input type="checkbox" id="filingByClient" class="w-4 h-4" ${rec && rec.by === 'client' ? 'checked' : ''}><span><b>Filed by the client</b> (they submitted this return themselves)</span></label>
                 ${type === 'VAT' && !rec ? '<label class="flex items-center gap-2 text-xs mt-2"><input type="checkbox" id="filingLock" class="w-4 h-4" checked>Lock this period\'s invoices after filing</label>' : ''}`,
-            read: root => ({ date: root.querySelector('#filingDate').value, ref: root.querySelector('#filingRef').value.trim(), lock: root.querySelector('#filingLock') ? root.querySelector('#filingLock').checked : false, docs: [...root.querySelectorAll('[data-doc]:checked')].map(x => x.dataset.doc) }), buttons
+            read: root => ({ date: root.querySelector('#filingDate').value, ref: root.querySelector('#filingRef').value.trim(), by: root.querySelector('#filingByClient').checked ? 'client' : '', lock: root.querySelector('#filingLock') ? root.querySelector('#filingLock').checked : false, docs: [...root.querySelectorAll('[data-doc]:checked')].map(x => x.dataset.doc) }), buttons
         });
         if (!r) return;
         const docKey = `${type}:${ym}`, prevDocs = (c.docs[docKey] || { received: [] }).received;
         if (docs.items.length && r.data.docs.join('|') !== prevDocs.filter(x => docs.items.includes(x)).join('|')) { c.docs[docKey] = { received: r.data.docs }; Audit.log('Documents updated', `${Filing.label(c, type, ym)}: ${r.data.docs.length}/${docs.items.length}`, c.name); commit(); }
-        if (r.value === 'file') { Filing.mark(c, type, ym, r.data.date, r.data.ref, r.data.lock); Filing.changed(); UI.toast(`${Filing.label(c, type, ym)} marked as filed.`); }
+        if (r.value === 'file') { Filing.mark(c, type, ym, r.data.date, r.data.ref, r.data.lock, r.data.by); Filing.changed(); UI.toast(`${Filing.label(c, type, ym)} marked as filed${r.data.by === 'client' ? ' by the client' : ''}.`); }
         if (r.value === 'reopen') { const old = rec; Filing.unmark(c, type, ym); Filing.changed(); UI.toast(`${Filing.label(c, type, ym)} reopened. Its invoices stay locked until you unlock them.`, { type: 'info', action: { label: 'Undo', fn: () => { c.filings[`${type}:${ym}`] = old; Filing.sync(c); Filing.changed(); } } }); }
         if (r.value === 'unlock') {
             const why = await UI.dialog({ title: 'Unlock filed period', html: '<p>Changing invoices after filing may require a voluntary disclosure. Give a reason for the audit trail.</p><input id="unlockWhy" class="ts-input mt-2" placeholder="Reason">', read: root => root.querySelector('#unlockWhy').value.trim(), buttons: [{ label: 'Cancel', value: null }, { label: 'Unlock', value: 'go', variant: 'danger' }] });
@@ -4393,7 +4462,7 @@ const Filing = {
     render() {
         const body = $('filingCalendarBody'), sel = $('filingYear'); if (!body || !sel) return;
         const today = Dates.today(), thisYear = Number(today.slice(0, 4)), type = val('filingCalType') === 'ct' ? 'CT' : 'VAT';
-        const allTyped = State.activeClients().filter(c => type === 'VAT' || c.ctEligible === 'Yes');
+        const allTyped = State.activeClients().filter(c => type === 'VAT' ? Filing.hasVat(c) : c.ctEligible === 'Yes');
         const q = (val('filingCalSearch') || '').toLowerCase().trim(), st = val('filingCalState');
         const clients = allTyped.filter(c => {
             if (q && !c.name.toLowerCase().includes(q)) return false;
@@ -4421,19 +4490,19 @@ const Filing = {
         UI.paged('filingCalendar', body, clients, c => `<tr><td class="p-2 font-semibold whitespace-nowrap max-w-[220px] truncate" title="${esc(c.name)}">${esc(c.name)}</td>${MONTHS.map((m, i) => {
             const ym = `${year}-${Dates.pad(i + 1)}`;
             if (!Filing.isEnd(c, type, ym) && !Filing.rec(c, type, ym)) return '<td class="p-1"></td>';
-            const st = Filing.state(c, type, ym, today), meta = Filing.STATE[st], d = Filing.docs(c, type, ym);
-            const label = `${Filing.label(c, type, ym)}: ${meta[0]}. Due ${Filing.due(type, ym)}${d.items.length ? `. Documents ${d.received.length}/${d.items.length}` : ''}`;
+            const st = Filing.state(c, type, ym, today), meta = Filing.STATE[st], d = Filing.docs(c, type, ym), byClient = st === 'completed' && (Filing.rec(c, type, ym) || {}).by === 'client';
+            const label = `${Filing.label(c, type, ym)}: ${meta[0]}${byClient ? ' by client' : ''}. Due ${Filing.due(type, ym)}${d.items.length ? `. Documents ${d.received.length}/${d.items.length}` : ''}`;
             const locked = type === 'VAT' && (c.locks || []).includes(ym);
-            return `<td class="p-1 text-center"><button type="button" class="filing-chip filing-${st}" data-action="filing-cell" data-id="${esc(`${c.id}|${type}|${ym}`)}" title="${esc(label)}" aria-label="${esc(c.name + ', ' + label)}"><i class="fa-solid ${meta[2]}"></i>${locked ? '<i class="fa-solid fa-lock filing-lock"></i>' : ''}</button></td>`;
+            return `<td class="p-1 text-center"><button type="button" class="filing-chip filing-${st}${byClient ? ' filing-byclient' : ''}" data-action="filing-cell" data-id="${esc(`${c.id}|${type}|${ym}`)}" title="${esc(label)}" aria-label="${esc(c.name + ', ' + label)}"><i class="fa-solid ${byClient ? 'fa-user-check' : meta[2]}"></i>${locked ? '<i class="fa-solid fa-lock filing-lock"></i>' : ''}</button></td>`;
         }).join('')}</tr>`, 13, 'No clients for this tax type.');
     },
     exportExcel() {
         const year = val('filingYear'), type = val('filingCalType') === 'ct' ? 'CT' : 'VAT', rows = [];
-        State.activeClients().filter(c => type === 'VAT' || c.ctEligible === 'Yes').forEach(c => Filing.list(c, type, `${year}-01`, `${year}-12`).forEach(ym => {
+        State.activeClients().filter(c => type === 'VAT' ? Filing.hasVat(c) : c.ctEligible === 'Yes').forEach(c => Filing.list(c, type, `${year}-01`, `${year}-12`).forEach(ym => {
             const rec = Filing.rec(c, type, ym) || {};
-            rows.push([c.name, c.trn || '', Filing.label(c, type, ym), Filing.due(type, ym), Filing.STATE[Filing.state(c, type, ym)][0], rec.date || '', rec.ref || '']);
+            rows.push([c.name, c.trn || '', Filing.label(c, type, ym), Filing.due(type, ym), Filing.STATE[Filing.state(c, type, ym)][0], rec.date || '', rec.by === 'client' ? 'Client' : rec.date ? 'Us' : '', rec.ref || '']);
         }));
-        Excel.write(`TaxSnap_${type}_Filing_Calendar_${year}`, `${type} ${year}`, [{ h: 'Client', w: 34 }, { h: 'TRN', w: 18 }, { h: 'Period', w: 22 }, { h: 'Due Date', w: 12 }, { h: 'Status', w: 12 }, { h: 'Filed On', w: 12 }, { h: 'FTA Reference', w: 20 }], rows);
+        Excel.write(`TaxSnap_${type}_Filing_Calendar_${year}`, `${type} ${year}`, [{ h: 'Client', w: 34 }, { h: 'TRN', w: 18 }, { h: 'Period', w: 22 }, { h: 'Due Date', w: 12 }, { h: 'Status', w: 12 }, { h: 'Filed On', w: 12 }, { h: 'Filed By', w: 10 }, { h: 'FTA Reference', w: 20 }], rows);
     }
 };
 
@@ -6204,7 +6273,7 @@ function renderComplianceTable() {
     const tbody = $('complianceTableBody'); if (!tbody) return;
     const typeF = val('complianceFilterType') || 'all', month = val('complianceFilterMonth') || 'all', isCt = typeF === 'ct', taxType = isCt ? 'CT' : 'VAT';
     const today = Dates.today(), RANK = { overdue: 0, due: 1, open: 2, upcoming: 3, completed: 4, untracked: 5 };
-    const rows = State.activeClients().filter(c => !isCt || c.ctEligible === 'Yes').map(c => ({ c, f: Filing.focus(c, taxType, today), openCount: Filing.open(c, taxType, today).length })).filter(({ c, f, openCount }) => {
+    const rows = State.activeClients().filter(c => isCt ? c.ctEligible === 'Yes' : typeF === 'vat' ? Filing.hasVat(c) : true).map(c => ({ c, f: Filing.focus(c, taxType, today), openCount: Filing.open(c, taxType, today).length })).filter(({ c, f, openCount }) => {
         if (month === 'pending') return openCount > 0;
         if (month === 'overdue') return f.state === 'overdue';
         if (month === 'current') return f.state === 'overdue' || f.state === 'due';
@@ -6225,11 +6294,12 @@ function renderComplianceTable() {
         const id = esc(c.id), meta = Filing.STATE[f.state], cell = esc(`${c.id}|${taxType}|${f.ym}`);
         const billed = Billing.billedFor(c.name), paid = Billing.paid(c.name), bal = Money.round(billed - paid), st = Compliance.derive(paid, billed);
         const docs = Filing.docs(c, taxType, f.ym), pen = f.state === 'overdue' ? Filing.penalty(c, taxType, f.ym, today) : null;
-        return `<tr><td class="p-3"><div class="font-bold">${esc(c.name)}</div><div class="text-[10px] text-slate-400 font-mono">TRN: ${esc(c.trn || '-')}</div></td>
+        const noVat = !isCt && (!Filing.hasVat(c) || (c.vatReg === 'deregistered' && !openCount && f.state === 'upcoming'));
+        return `<tr><td class="p-3"><div class="font-bold">${esc(c.name)}${!isCt && c.vatReg && c.vatReg !== 'registered' ? `<span class="ts-badge ts-badge-muted ml-1">${esc(Filing.vatLabel(c))}</span>` : ''}</div><div class="text-[10px] text-slate-400 font-mono">TRN: ${esc(c.trn || '-')}</div></td>
             <td class="p-3"><span class="font-bold">${esc(f.label)}</span><div class="text-[10px] text-slate-400">${esc(Filing.dueText(f, today))}</div><div class="text-[10px] text-slate-400">${isCt ? 'Annual' : esc(c.vatFreq)}${docs.items.length && f.state !== 'upcoming' ? ` &bull; Documents ${docs.received.length}/${docs.items.length}` : ''}</div></td>
             <td class="p-3 whitespace-nowrap"><button type="button" class="ts-badge ts-badge-${meta[1]} cursor-pointer" data-action="filing-cell" data-id="${cell}" title="Open this filing">${meta[0]}</button>${openCount > 1 ? `<span class="ts-badge ts-badge-bad ml-1" title="${openCount} periods are waiting to be filed">${openCount} open</span>` : ''}
                 ${pen ? `<div class="text-[10px] text-rose-600 mt-1" title="Estimate from the penalty settings">Est. penalty ${Money.aed(pen.total)}</div>` : ''}
-                ${f.state === 'upcoming' ? '' : `<button type="button" class="block mt-1 text-[11px] font-semibold text-emerald-600 hover:underline" data-action="filing-quick" data-id="${cell}"><i class="fa-solid fa-check mr-1"></i>Mark filed</button>`}</td>
+                ${f.state === 'upcoming' || noVat ? '' : `<button type="button" class="block mt-1 text-[11px] font-semibold text-emerald-600 hover:underline" data-action="filing-quick" data-id="${cell}"><i class="fa-solid fa-check mr-1"></i>Mark filed</button><button type="button" class="block mt-1 text-[11px] font-semibold text-sky-500 hover:underline" data-action="filing-quick-client" data-id="${cell}"><i class="fa-solid fa-user-check mr-1"></i>Filed by client</button>`}</td>
             <td class="p-3"><span class="ts-badge ${st === 'Paid' ? 'ts-badge-ok' : st === 'Partial' ? 'ts-badge-warn' : 'ts-badge-bad'}">${billed || paid ? st : 'Nothing billed'}</span><div class="text-[10px] text-slate-400 mt-1 font-mono">${Money.fmt(paid)} of ${Money.fmt(billed)}</div></td>
             <td class="p-3 text-right"><div class="font-mono font-bold ${bal < 0 ? 'text-sky-600' : bal > 0 ? 'text-rose-600' : ''}">${bal < 0 ? Money.fmt(-bal) + ' credit' : Money.fmt(bal)}</div><button type="button" data-action="record-payment" data-id="${id}" class="text-[11px] font-semibold text-emerald-600 hover:underline mt-1"><i class="fa-solid fa-plus mr-1"></i>Payment</button></td>
             <td class="p-3 text-center"><button type="button" data-action="whatsapp" data-id="${id}" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5 whitespace-nowrap"><i class="fa-brands fa-whatsapp"></i> Message</button></td>
@@ -6249,7 +6319,7 @@ const Phone = {
 };
 function sendWhatsAppReminder(c) { Messages.pick(c); }
 function checkComplianceAlerts() {
-    const today = Dates.today(), states = State.activeClients().map(c => Filing.focus(c, 'VAT', today).state);
+    const today = Dates.today(), states = State.activeClients().filter(Filing.hasVat).map(c => Filing.focus(c, 'VAT', today).state);
     const late = states.filter(s => s === 'overdue').length, soon = states.filter(s => s === 'due').length;
     const banner = $('complianceAlertBanner'); if (!banner) return;
     banner.classList.toggle('hidden', !(late + soon)); banner.classList.toggle('flex', !!(late + soon));
@@ -6299,15 +6369,90 @@ function receivablesExcel() {
 }
 
 /* ---------- 11c. Clients ---------- */
+/* Client form: show the deregistration date only when it applies. */
+const ClientForm = {
+    toggle() { const w = $('modalDeregWrap'); if (w) w.classList.toggle('hidden', val('modalClientVatReg') !== 'deregistered'); }
+};
+document.addEventListener('change', e => { if (e.target && e.target.id === 'modalClientVatReg') ClientForm.toggle(); });
+
+/* Header client picker: type part of a name or TRN, arrow keys + Enter to choose. Recent clients come first. Ctrl+J focuses it. */
+const ClientPicker = {
+    KEY: 'taxsnap_recent_clients', idx: 0, items: [],
+    recent() { try { return JSON.parse(lsGet(ClientPicker.KEY) || '[]'); } catch (e) { return []; } },
+    remember(name) { if (name) lsSet(ClientPicker.KEY, JSON.stringify([name, ...ClientPicker.recent().filter(n => n !== name)].slice(0, 6))); },
+    inject() {
+        const sel = $('activeClientSelector'); if (!sel || $('clientPicker')) return;
+        sel.classList.add('ts-visually-hidden'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+        sel.insertAdjacentHTML('afterend', `<div id="clientPicker" class="ts-picker"><input id="clientPickerInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type to find a client..." aria-label="Active client (Ctrl+J)" title="Type to search. Ctrl+J from anywhere." role="combobox" aria-expanded="false" aria-controls="clientPickerList"><i class="fa-solid fa-magnifying-glass ts-picker-icon"></i><div id="clientPickerList" class="ts-picker-list hidden" role="listbox"></div></div>`);
+        const inp = $('clientPickerInput'), list = $('clientPickerList');
+        inp.addEventListener('focus', () => { inp.select(); ClientPicker.render(''); });
+        inp.addEventListener('input', () => ClientPicker.render(inp.value));
+        inp.addEventListener('keydown', e => {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (list.classList.contains('hidden')) ClientPicker.render(inp.value); ClientPicker.move(e.key === 'ArrowDown' ? 1 : -1); }
+            else if (e.key === 'Enter') { e.preventDefault(); const it = ClientPicker.items[ClientPicker.idx]; if (it) ClientPicker.pick(it.name); }
+            else if (e.key === 'Escape') { ClientPicker.close(); inp.blur(); }
+        });
+        inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) ClientPicker.close(); }, 150));
+        list.addEventListener('mousedown', e => { const b = e.target.closest('[data-pick]'); if (b) { e.preventDefault(); ClientPicker.pick(b.dataset.pick); } });
+        document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'j' && !document.body.classList.contains('locked')) { e.preventDefault(); inp.focus(); } });
+        ClientPicker.sync();
+    },
+    render(q) {
+        const list = $('clientPickerList'), inp = $('clientPickerInput'); if (!list) return;
+        const s = String(q || '').toLowerCase().trim(), rec = ClientPicker.recent(), act = State.activeClients();
+        let items = s && s !== String(window.activeClient || '').toLowerCase()
+            ? act.filter(c => c.name.toLowerCase().includes(s) || (c.trn || '').includes(s)).sort((a, b) => (a.name.toLowerCase().indexOf(s) - b.name.toLowerCase().indexOf(s)) || a.name.localeCompare(b.name))
+            : [...rec.map(n => act.find(c => c.name === n)).filter(Boolean), ...act.filter(c => !rec.includes(c.name)).sort((a, b) => a.name.localeCompare(b.name))];
+        ClientPicker.items = items.slice(0, 60); ClientPicker.idx = 0;
+        list.innerHTML = ClientPicker.items.length ? ClientPicker.items.map((c, i) => `<button type="button" role="option" class="ts-picker-item ${i === 0 ? 'is-hi' : ''} ${c.name === window.activeClient ? 'is-current' : ''}" data-pick="${esc(c.name)}"><span>${esc(c.name)}</span><small>${esc([c.trn, !s && rec.includes(c.name) ? 'recent' : ''].filter(Boolean).join(' · '))}</small></button>`).join('') + (items.length > 60 ? `<div class="ts-picker-more">${items.length - 60} more, keep typing</div>` : '')
+            : '<div class="ts-picker-more">No active client matches</div>';
+        list.classList.remove('hidden'); inp.setAttribute('aria-expanded', 'true');
+    },
+    move(d) {
+        const btns = [...document.querySelectorAll('#clientPickerList .ts-picker-item')]; if (!btns.length) return;
+        ClientPicker.idx = (ClientPicker.idx + d + btns.length) % btns.length;
+        btns.forEach((b, i) => b.classList.toggle('is-hi', i === ClientPicker.idx)); btns[ClientPicker.idx].scrollIntoView({ block: 'nearest' });
+    },
+    pick(name) {
+        ClientPicker.close();
+        if (name !== window.activeClient) { setVal('activeClientSelector', name); switchActiveClient(name); }
+        const inp = $('clientPickerInput'); inp.blur(); inp.value = window.activeClient || '';
+    },
+    close() { const l = $('clientPickerList'); if (l) l.classList.add('hidden'); const i = $('clientPickerInput'); if (i) { i.setAttribute('aria-expanded', 'false'); ClientPicker.sync(); } },
+    sync() { const i = $('clientPickerInput'); if (i && document.activeElement !== i) i.value = window.activeClient || ''; }
+};
+
+/* Manage Clients: summary cards (click to filter), filters and search. */
+const ClientFilter = {
+    CARDS: [
+        ['active', 'Active clients', 'is-ok', c => !c.disabled], ['inactive', 'Inactive', 'is-bad', c => c.disabled],
+        ['vat', 'VAT filing clients', 'is-info', c => !c.disabled && Filing.hasVat(c) && c.vatReg !== 'deregistered'], ['ct', 'CT filing clients', '', c => !c.disabled && c.ctEligible === 'Yes'],
+        ['dereg', 'VAT deregistered', 'is-warn', c => c.vatReg === 'deregistered'], ['novat', 'No VAT', '', c => !Filing.hasVat(c)],
+        ['monthly', 'Monthly VAT', '', c => !c.disabled && Filing.hasVat(c) && c.vatFreq === 'Monthly'], ['quarterly', 'Quarterly VAT', '', c => !c.disabled && Filing.hasVat(c) && c.vatFreq !== 'Monthly']
+    ],
+    pick(key) { setVal('clientCardFilter', val('clientCardFilter') === key ? '' : key); renderClientsTable(); }
+};
 function renderClientsTable() {
     const tbody = $('clientsTableBody'); if (!tbody) return;
     const showAll = $('clientsShowInactive') && $('clientsShowInactive').checked;
-    const rows = window.clientsList.filter(c => showAll || !c.disabled);
-    UI.paged('clients', tbody, rows, c => `<tr class="${c.disabled ? 'opacity-60' : ''}"><td class="p-3"><div class="font-bold">${esc(c.name)}${c.disabled ? '<span class="ts-badge ts-badge-muted ml-1">Inactive</span>' : ''}</div><div class="text-[10px] text-slate-400 font-mono">TRN: ${esc(c.trn || '-')}</div></td>
-        <td class="p-3">${esc(c.emirate)}</td><td class="p-3 font-semibold">${esc(c.vatFreq)} <span class="text-[10px] text-slate-400 font-mono block">${c.vatFreq === 'Monthly' ? '(Every month)' : '(' + esc((c.periods || []).join(', ')) + ')'}</span></td>
+    const status = val('clientStatusFilter') || 'active', card = val('clientCardFilter'), vatF = val('clientVatFilter'), em = val('clientEmirateFilter'), q = (val('clientSearch') || '').toLowerCase().trim();
+    const cards = $('clientCards');
+    if (cards) cards.innerHTML = ClientFilter.CARDS.map(([k, label, cls, fn]) => `<button type="button" class="filing-stat ${cls} text-left ${card === k ? 'ts-card-on' : ''}" data-client-card="${k}" title="Show only these clients"><b>${window.clientsList.filter(fn).length}</b>${label}</button>`).join('');
+    const cardFn = card && (ClientFilter.CARDS.find(x => x[0] === card) || [])[3];
+    const rows = window.clientsList.filter(c => {
+        if (cardFn) { if (!cardFn(c)) return false; }
+        else if (!showAll && status !== 'all' && (status === 'inactive' ? !c.disabled : c.disabled)) return false;
+        if (vatF && (c.vatReg || 'registered') !== vatF) return false;
+        if (em && c.emirate !== em) return false;
+        return !q || [c.name, c.trn, c.mobile].join(' ').toLowerCase().includes(q);
+    }).sort((a, b) => (a.disabled - b.disabled) || a.name.localeCompare(b.name));
+    setText('clientCount', `${rows.length} of ${window.clientsList.length} clients`);
+    UI.paged('clients', tbody, rows, c => `<tr class="${c.disabled ? 'opacity-60' : ''}"><td class="p-3"><div class="font-bold">${esc(c.name)}${c.disabled ? `<span class="ts-badge ts-badge-muted ml-1" title="${esc([c.inactiveDate, c.inactiveReason].filter(Boolean).join(': '))}">Inactive${c.inactiveDate ? ' since ' + esc(c.inactiveDate) : ''}</span>` : ''}${c.id && window.activeClient === c.name ? '<span class="ts-badge ts-badge-ok ml-1">Selected</span>' : ''}</div><div class="text-[10px] text-slate-400 font-mono">TRN: ${esc(c.trn || '-')}</div></td>
+        <td class="p-3">${esc(c.emirate)}</td><td class="p-3 font-semibold">${Filing.hasVat(c) ? `${esc(c.vatFreq)} <span class="text-[10px] text-slate-400 font-mono block">${c.vatFreq === 'Monthly' ? '(Every month)' : '(' + esc((c.periods || []).join(', ')) + ')'}</span>` : ''}<span class="ts-badge ${c.vatReg === 'deregistered' ? 'ts-badge-warn' : Filing.hasVat(c) ? 'ts-badge-info' : 'ts-badge-muted'}">${esc(Filing.vatLabel(c))}</span></td>
         <td class="p-3"><span class="ts-badge ${c.ctEligible === 'Yes' ? 'ts-badge-ok' : 'ts-badge-muted'}">${esc(c.ctEligible)}</span></td><td class="p-3 font-mono">${esc(c.mobile || '-')}</td>
-        <td class="p-3 text-center whitespace-nowrap">${actionBtn('client-notes', c.id, 'note-sticky', `Notes (${(c.notes || []).length})`, 'amber')}${actionBtn('edit-client', c.id, 'pen', 'Edit', 'sky')}${c.disabled ? actionBtn('reactivate-client', c.id, 'rotate-left', 'Reactivate', 'emerald') : actionBtn('delete-client', c.id, 'trash', 'Delete or deactivate', 'rose')}</td></tr>`, 6, 'No clients yet. Add your first client.');
+        <td class="p-3 text-center whitespace-nowrap">${c.disabled ? '' : actionBtn('select-client', c.id, 'arrow-right-to-bracket', 'Work on this client', 'emerald')}${actionBtn('client-notes', c.id, 'note-sticky', `Notes (${(c.notes || []).length})`, 'amber')}${actionBtn('edit-client', c.id, 'pen', 'Edit', 'sky')}${c.disabled ? actionBtn('reactivate-client', c.id, 'power-off', 'Activate client', 'emerald') : actionBtn('deactivate-client', c.id, 'power-off', 'Deactivate client', 'amber')}${actionBtn('delete-client', c.id, 'trash', 'Delete', 'rose')}</td></tr>`, 6, q || card || vatF || em ? 'No clients match these filters.' : 'No clients yet. Add your first client.');
 }
+document.addEventListener('click', e => { const b = e.target.closest('[data-client-card]'); if (b) ClientFilter.pick(b.dataset.clientCard); });
 
 function openClientModal(id = null) {
     [1, 2, 3, 4].forEach(n => { $(`modalPeriod${n}`).innerHTML = '<option value="">Select Month</option>' + MONTHS.map(m => `<option value="${m}">${m}</option>`).join(''); });
@@ -6321,7 +6466,9 @@ function openClientModal(id = null) {
         setVal('modalClientCtEligible', c.ctEligible); setVal('modalClientMobile', c.mobile);
         setVal('modalClientTrackFrom', (c.filingStart || {}).VAT || ''); setVal('modalClientCtYearEnd', c.ctYearEnd || 'December');
         setVal('modalFeePerFiling', (c.fees || {}).perFiling || ''); setVal('modalFeeRetainer', (c.fees || {}).retainer || ''); setVal('modalFeeBank', (c.fees || {}).bankCharge || '');
-    } else { setVal('modalClientVatFreq', 'Quarterly'); setVal('modalClientCtYearEnd', 'December'); }
+        setVal('modalClientVatReg', c.vatReg || 'registered'); setVal('modalClientDeregDate', c.vatDeregDate || ''); setVal('modalClientStatus', c.disabled ? 'inactive' : 'active');
+    } else { setVal('modalClientVatFreq', 'Quarterly'); setVal('modalClientCtYearEnd', 'December'); setVal('modalClientVatReg', 'registered'); setVal('modalClientDeregDate', ''); setVal('modalClientStatus', 'active'); }
+    ClientForm.toggle();
     $('modalPeriodsWrapper').classList.toggle('hidden', val('modalClientVatFreq') === 'Monthly');
     UI.openModal('clientModal');
 }
@@ -6342,22 +6489,30 @@ function saveClientRecord(e) {
     if (clash) return UI.fieldError('modalClientName', `A client named "${clash.name}" already exists${clash.disabled ? ' (inactive)' : ''}. Records are linked by name, so names must be unique.`);
     if (trn && !/^\d{15}$/.test(trn)) UI.toast('Note: a UAE TRN has 15 digits. Saved as typed.', { type: 'warn' });
     const periods = [1, 2, 3, 4].map(n => val(`modalPeriod${n}`)).filter(Boolean);
+    const vatReg = val('modalClientVatReg') || 'registered', deregDate = vatReg === 'deregistered' ? val('modalClientDeregDate') : '';
+    if (vatReg === 'deregistered' && !deregDate) return UI.fieldError('modalClientDeregDate', 'Enter the date the VAT deregistration took effect.');
+    const wantInactive = val('modalClientStatus') === 'inactive';
+    if (wantInactive && State.activeClients().filter(c => c.id !== id).length < 1) return UI.fieldError('modalClientStatus', 'At least one client must stay active.');
     const fields = { name, trn, emirate: val('modalClientEmirate'), vatFreq: val('modalClientVatFreq'), periods: periods.length ? periods : ['March', 'June', 'September', 'December'], ctEligible: val('modalClientCtEligible'), mobile: val('modalClientMobile').trim(), ctYearEnd: val('modalClientCtYearEnd') || 'December',
-        fees: { perFiling: Math.max(0, Money.num(val('modalFeePerFiling'))), retainer: Math.max(0, Money.num(val('modalFeeRetainer'))), bankCharge: Math.max(0, Money.num(val('modalFeeBank'))) } };
+        fees: { perFiling: Math.max(0, Money.num(val('modalFeePerFiling'))), retainer: Math.max(0, Money.num(val('modalFeeRetainer'))), bankCharge: Math.max(0, Money.num(val('modalFeeBank'))) },
+        vatReg, vatDeregDate: deregDate, disabled: wantInactive };
     let existing = window.clientsList.find(c => c.id === id), target = existing;
+    if (wantInactive && !(existing && existing.disabled)) { fields.inactiveDate = Dates.today(); fields.inactiveReason = (existing && existing.inactiveReason) || 'Set in client form'; }
+    if (!wantInactive) { fields.inactiveDate = ''; fields.inactiveReason = ''; }
     if (existing) {
         const oldName = existing.name;
         Object.assign(existing, fields);        // filing history is preserved
         if (oldName !== name) Clients.renameRefs(oldName, name);
     } else {
-        target = { id: uid('c'), ...fields, vatStatus: 'Pending', vatDate: '', ctStatus: 'Pending', ctDate: '', disabled: false, notes: [], docs: {}, locks: [], ctComputations: {} };
+        target = { id: uid('c'), vatStatus: 'Pending', vatDate: '', ctStatus: 'Pending', ctDate: '', notes: [], docs: {}, locks: [], ctComputations: {}, ...fields };
         window.clientsList.push(target);
     }
     Filing.ensure(target);
     const trackFrom = val('modalClientTrackFrom');
     if (trackFrom) target.filingStart.VAT = trackFrom;
     Filing.sync(target);
-    if (!window.activeClient) window.activeClient = name;
+    if (!window.activeClient && !target.disabled) window.activeClient = name;
+    State.fixActiveClient();
     Audit.log(existing ? 'Updated client' : 'Added client', name, name);
     if (!existing) Tasks.afterClientSaved(name);
     commit();
@@ -6367,6 +6522,26 @@ function saveClientRecord(e) {
 }
 const Clients = {
     /** Everything linked by client name follows a rename, including paid amounts (previously lost). */
+    /** Activate or deactivate a client. Records stay; an inactive client drops out of lists, filings and the client picker. */
+    async setActive(id, on) {
+        const c = window.clientsList.find(x => x.id === id); if (!c) return;
+        if (on) {
+            c.disabled = false; c.inactiveDate = ''; c.inactiveReason = '';
+            Audit.log('Activated client', '', c.name); commit(); App.refresh();
+            return UI.toast(`${c.name} is active again.`);
+        }
+        if (State.activeClients().length <= 1) return UI.toast('You must keep at least one active client.', { type: 'error' });
+        const r = await UI.dialog({ title: `Deactivate ${c.name}?`, html: `<p>Their invoices, reports and payments are kept, and any balance they owe stays in Balance Receivables. They leave the client picker, filing lists and reminders. You can activate them again at any time.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3"><label class="text-xs font-semibold">Date<input type="date" id="deactDate" class="ts-input mt-1" value="${Dates.today()}"></label>
+            <label class="text-xs font-semibold">Reason<select id="deactWhy" class="ts-input mt-1"><option>Client left</option><option>Business closed</option><option>Moved to another accountant</option><option>Not paying</option><option>Other</option></select></label></div>`,
+            read: root => ({ date: root.querySelector('#deactDate').value, why: root.querySelector('#deactWhy').value }),
+            buttons: [{ label: 'Cancel', value: null }, { label: 'Deactivate', value: 'ok', variant: 'danger' }] });
+        if (!r) return;
+        c.disabled = true; c.inactiveDate = Dates.normalize(r.data.date) || Dates.today(); c.inactiveReason = r.data.why;
+        State.fixActiveClient(); App.populateClients();
+        Audit.log('Deactivated client', r.data.why, c.name); commit(); App.refresh();
+        UI.toast(`${c.name} deactivated.`, { type: 'info', action: { label: 'Undo', fn: () => Clients.setActive(c.id, true) } });
+    },
     renameRefs(oldName, name) {
         window.allInvoices.forEach(r => { if (r.clientName === oldName) r.clientName = name; });
         window.allSalesInvoices.forEach(r => { if (r.clientName === oldName) r.clientName = name; });
@@ -6938,6 +7113,7 @@ const App = {
         const act = State.activeClients();
         sel.innerHTML = act.length ? act.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('') : '<option value="">No clients</option>';
         sel.value = window.activeClient;
+        ClientPicker.sync();
         setText('dashActiveClientName', window.activeClient || 'No client selected');
     },
     renderActive() { const t = activeTab(); RENDERERS[t](); },
@@ -6961,7 +7137,9 @@ const App = {
             'delete-sale': id => Entry.removeWithUndo(FORMS.sale, id, App.renderActive),
             'view-settlement': viewSettlement, 'edit-settlement': editSettlement, 'delete-settlement': deleteSettlement,
             'edit-client': id => openClientModal(id), 'delete-client': confirmDeleteClient,
-            'reactivate-client': id => { const c = window.clientsList.find(x => x.id === id); if (c) { c.disabled = false; commit(); App.refresh(); UI.toast(`${c.name} reactivated.`); } },
+            'reactivate-client': id => Clients.setActive(id, true), 'deactivate-client': id => Clients.setActive(id, false),
+            'select-client': id => { const c = window.clientsList.find(x => x.id === id); if (c && !c.disabled) { switchActiveClient(c.name); switchTab('dashboard'); UI.toast(`Now working on ${c.name}.`); } },
+            'filing-quick-client': id => Filing.quick(id, 'client'),
             'edit-supplier': id => openSupplierModal(id), 'delete-supplier': confirmDeleteSupplier,
             'reactivate-supplier': id => { const s = window.suppliersDirectory.find(x => x.id === id); if (s) { s.disabled = false; commit(); renderSuppliersTable(); UI.toast(`${s.name} reactivated.`); } },
             'vat-paid': id => toggleVatPaid(id), 'add-rc-entry': kind => addRcEntry(kind),
@@ -7039,7 +7217,7 @@ const App = {
             RestorePoints.create('Before upgrade to v' + APP_VERSION).finally(commit);
         }
         Billing.syncAll();
-        Entry.injectFields(); Bulk.inject(); FormExtras.inject(); MobileNav.inject();
+        Entry.injectFields(); Bulk.inject(); FormExtras.inject(); MobileNav.inject(); ClientPicker.inject();
         App.populateClients();
         applyWorkflowSettingsToUI();
         App.bindEvents();
@@ -7100,6 +7278,7 @@ const closeSupplierModal = () => UI.closeModal('supplierModal');
 const closeSettlementView = () => UI.closeModal('settlementViewModal');
 function switchActiveClient(name) {
     const changed = window.activeClient !== name;
+    ClientPicker.remember(name);
     window.activeClient = name;
     lsSet(KEYS.active, name);
     if (changed) {                 // clear in-progress edits so a record can never be saved against the wrong client
@@ -7152,7 +7331,7 @@ Object.assign(window, {
     downloadEncryptedBackup, resetImportMappings: () => { window.workflowSettings.importMappings = {}; commit(); MoreSettings.render(); UI.toast('Saved column layouts cleared.'); },
     renderAudit: debounce(() => AuditView.render(), 120), exportAudit: () => AuditView.exportExcel(), syncSheets: () => Sheets.push(false), toggleSheetsAuto: () => { lsSet(Sheets.AUTO, $('sheetsAuto').checked ? '1' : '0'); },
     openSearch: () => Search.open(), showShortcuts: () => Shortcuts.help(), openTutorial: () => Tutorial.open(0), openReturnFile: () => ReturnFile.open(),
-    TaxSnap: { version: APP_VERSION, Money, Dates, Tax, Excel, State, Sync, Meta, Local, RestorePoints, Phone, Compliance, Filing, Health, Auth, CloudAuth, FirebaseAdapter, Tasks, Docs, Logins, LoginVault, DocExpiry, DocFiles, Carry, App, UI, Billing, FeeInvoices, BankImport, Merge, Vault, OCR, CorpTax, Locks, Audit, Bulk, Recurring, Messages, Search, VAT_CATS, Tutorial, TUTORIAL, ReturnFile }
+    TaxSnap: { version: APP_VERSION, Money, Dates, Tax, Excel, State, Sync, Meta, Local, RestorePoints, Phone, Compliance, Filing, Health, Auth, CloudAuth, FirebaseAdapter, Clients, ClientPicker, Tasks, Docs, Logins, LoginVault, DocExpiry, DocFiles, Carry, App, UI, Billing, FeeInvoices, BankImport, Merge, Vault, OCR, CorpTax, Locks, Audit, Bulk, Recurring, Messages, Search, VAT_CATS, Tutorial, TUTORIAL, ReturnFile }
 });
 
 /* ---------- Boot ---------- */
