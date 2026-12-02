@@ -2253,7 +2253,7 @@ window.TAXSNAP_CLOUD = {"apiKey":"AIzaSyDYw6okqpMhbrTF-omaomBYX0D_dysnHxU","auth
 'use strict';
 
 /* ---------- 1. Config ---------- */
-const APP_VERSION = '7.2.0';
+const APP_VERSION = '7.3.0';
 const VAT_RATE = 0.05;
 const TOLERANCE = 0.05;          // AED difference accepted between before + VAT and total
 const PAGE_SIZE = 200;           // rows rendered per table before "Show more"
@@ -3706,6 +3706,7 @@ const Pdf = {
     },
     finish(doc, filename) {
         Pdf.footers(doc);
+        if (Pdf.sink) return Pdf.sink(doc, safeFile(filename) + '.pdf');      // being sent instead of downloaded
         doc.save(safeFile(filename) + '.pdf');
         UI.toast('PDF downloaded.');
     },
@@ -3957,6 +3958,7 @@ function renderSavedSettlements() {
 function settlementActions(r) {
     const vatOpen = r.vatPayer === 'me' && Money.num(r.netVatWhole) > 0 && !r.clientPaidVatId;
     return actionBtn('view-settlement', r.id, 'eye', 'View', 'emerald') + actionBtn('settlement-pdf', r.id, 'file-pdf', 'Settlement PDF', 'rose')
+        + actionBtn('settlement-send', r.id, 'paper-plane', 'Send by WhatsApp or email', 'emerald')
         + actionBtn('return-file', r.id, 'folder-open', 'VAT return file (cover, reports, attachments)', 'slate') + actionBtn('print-settlement', r.id, 'language', 'Print English / Arabic', 'slate')
         + (r.feeInvoiceId ? '' : actionBtn('fee-from-settlement', r.id, 'file-invoice', 'Create fee invoice', 'indigo'))
         + (vatOpen ? actionBtn('settlement-client-vat', r.id, 'building-columns', 'VAT paid directly by client', 'sky') : '')
@@ -4057,6 +4059,7 @@ function viewSettlement(id) {
             ${row('Total Amount Due', r.totalAmountDue, 'text-sm text-indigo-700 dark:text-indigo-400')}
         </div>`;
     $('settlementViewPdfBtn').onclick = () => settlementPdf(r, r.clientName, `${r.from || 'Start'} to ${r.to || 'Present'}`, `Saved: ${(r.savedAt || '').slice(0, 10)}`, `${r.clientName}_VAT_Settlement_${(r.savedAt || '').slice(0, 10)}`);
+    ReportSend.viewId = r.id;
     UI.openModal('settlementViewModal');
 }
 function settlementPdf(r, client, period, rightLine, filename, existing) {
@@ -4756,7 +4759,7 @@ const ClientView = {
             <div class="flex flex-wrap items-start justify-between gap-4"><div class="flex items-center gap-4 min-w-0"><div class="ts-cv-avatar">${esc(c.name.trim().slice(0, 2).toUpperCase())}</div><div class="min-w-0"><h2 class="text-xl font-bold text-slate-900 dark:text-white" style="overflow-wrap:anywhere">${esc(c.name)}</h2>
                 <div class="flex flex-wrap gap-1 mt-1"><span class="ts-badge ts-badge-${c.disabled ? 'muted' : 'ok'}">${c.disabled ? 'Inactive' : 'Active'}</span><span class="ts-badge ts-badge-${c.vatReg === 'deregistered' ? 'warn' : Filing.hasVat(c) ? 'info' : 'muted'}">${esc(Filing.vatLabel(c))}</span>${c.ctEligible === 'Yes' ? '<span class="ts-badge ts-badge-purple">Corporate Tax</span>' : ''}${c.trn ? `<span class="ts-badge ts-badge-muted">TRN ${esc(c.trn)}</span>` : ''}${c.tin ? `<span class="ts-badge ts-badge-muted">TIN ${esc(c.tin)}</span>` : ''}</div></div></div>
                 <label class="text-[10px] font-bold uppercase text-slate-400">View another client<input id="cvPick" list="cvPickList" class="ts-input mt-1" placeholder="Type a name..." autocomplete="off"><datalist id="cvPickList">${[...window.clientsList].sort((a, b) => a.name.localeCompare(b.name)).map(k => `<option value="${esc(k.name)}"></option>`).join('')}</datalist></label></div>
-            <div class="flex flex-wrap gap-2 mt-4">${c.disabled ? '' : btn(`data-action="select-client" ${id}`, 'fa-solid fa-arrow-right-to-bracket', 'Work on client')}${btn(`data-action="edit-client" ${id}`, 'fa-solid fa-pen', 'Edit')}${btn(`data-action="send-details" ${id}`, 'fa-solid fa-paper-plane', 'Send TIN / TRN')}${btn(`data-action="whatsapp" ${id}`, 'fa-brands fa-whatsapp', 'Message')}${btn('data-cv="docs"', 'fa-solid fa-file-circle-plus', 'Add documents')}${btn('data-cv="pdf"', 'fa-solid fa-file-pdf', 'Profile PDF')}</div></div>
+            <div class="flex flex-wrap gap-2 mt-4">${c.disabled ? '' : btn(`data-action="select-client" ${id}`, 'fa-solid fa-arrow-right-to-bracket', 'Work on client')}${btn(`data-action="edit-client" ${id}`, 'fa-solid fa-pen', 'Edit')}${btn(`data-action="send-details" ${id}`, 'fa-solid fa-paper-plane', 'Send TIN / TRN')}${btn(`data-action="whatsapp" ${id}`, 'fa-brands fa-whatsapp', 'Message')}${btn('data-cv="docs"', 'fa-solid fa-file-circle-plus', 'Add documents')}${btn('data-cv="pdf"', 'fa-solid fa-file-pdf', 'Profile PDF')}${btn('data-cv="sendprofile"', 'fa-solid fa-paper-plane', 'Send profile')}${btn('data-cv="sendstatement"', 'fa-solid fa-paper-plane', 'Send statement')}</div></div>
             <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">${kpi(late, 'Returns overdue', late ? 'is-bad' : 'is-ok', 'filings')}${kpi(x.pendVat.length + x.pendCt.length, 'Returns to file', x.pendVat.length + x.pendCt.length ? 'is-warn' : 'is-ok', 'filings')}${kpi(Money.fmt(x.balance), x.balance < 0 ? 'Balance (in credit)' : 'Balance (AED)', x.balance > 0 ? 'is-warn' : 'is-ok', 'payments')}${kpi(x.expired.length, 'Documents expired', x.expired.length ? 'is-bad' : 'is-ok', 'documents')}${kpi(x.soon.length, 'Expiring soon', x.soon.length ? 'is-warn' : 'is-ok', 'documents')}${kpi(x.openTasks.length, 'Open requests', 'is-info', 'requests')}</div>
             <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm"><div class="ts-cv-tabs" role="tablist">${ClientView.SECTIONS.map(([k, l, i]) => `<button type="button" role="tab" aria-selected="${ClientView.sec === k}" class="${ClientView.sec === k ? 'is-on' : ''}" data-cv-sec="${k}"><i class="fa-solid ${i}"></i> ${l.replace('&', '&amp;')}</button>`).join('')}</div><div class="mt-4">${ClientView.section(c, x)}</div></div>`;
     },
@@ -4791,7 +4794,7 @@ document.addEventListener('click', e => {
     const s = e.target.closest('[data-cv-sec]'); if (s) { ClientView.sec = s.dataset.cvSec; return ClientView.render(); }
     const b = e.target.closest('[data-cv]'); if (!b) return;
     const c = ClientView.client(); if (!c) return;
-    ({ docs: () => DocBatch.open(c.name), login: () => Logins.edit(null, c.name), task: () => Tasks.edit(null, { clientName: c.name }), pdf: () => ClientView.pdf(), sendall: () => SendDesk.logins(window.clientLogins.filter(l => l.clientName === c.name).map(l => l.id)) })[b.dataset.cv]();
+    ({ docs: () => DocBatch.open(c.name), login: () => Logins.edit(null, c.name), task: () => Tasks.edit(null, { clientName: c.name }), pdf: () => ClientView.pdf(), sendprofile: () => ReportSend.profile(c), sendstatement: () => ReportSend.statement(c.name), sendall: () => SendDesk.logins(window.clientLogins.filter(l => l.clientName === c.name).map(l => l.id)) })[b.dataset.cv]();
 });
 document.addEventListener('change', e => {
     if (e.target.id !== 'cvPick') return;
@@ -5696,12 +5699,12 @@ function renderBilling() {
     const match = (name, ...txt) => (!clientF || name === clientF) && (!q || [name, ...txt].join(' ').toLowerCase().includes(q));
     const pays = window.paymentLedger.filter(p => match(p.clientName, p.method, p.ref, p.note)).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     UI.paged('ledger', $('ledgerBody'), pays, p => `<tr><td class="p-3 font-mono">${esc(p.date || '-')}</td><td class="p-3 font-bold">${esc(p.clientName)}</td><td class="p-3">${esc(p.method)}</td><td class="p-3 text-slate-500">${esc(p.ref || '')}${p.note ? `<span class="block text-[10px]">${esc(p.note)}</span>` : ''}</td><td class="p-3 text-right font-mono font-bold text-emerald-600">${Money.fmt(p.amount)}</td>
-        <td class="p-3 text-center whitespace-nowrap">${actionBtn('receipt-pdf', p.id, 'file-pdf', 'Receipt PDF', 'rose')}${actionBtn('receipt-print', p.id, 'language', 'Print English / Arabic', 'slate')}${actionBtn('delete-payment', p.id, 'trash', 'Delete', 'rose')}</td></tr>`, 6, 'No payments recorded.');
+        <td class="p-3 text-center whitespace-nowrap">${actionBtn('receipt-pdf', p.id, 'file-pdf', 'Receipt PDF', 'rose')}${actionBtn('receipt-send', p.id, 'paper-plane', 'Send receipt by WhatsApp or email', 'emerald')}${actionBtn('receipt-print', p.id, 'language', 'Print English / Arabic', 'slate')}${actionBtn('delete-payment', p.id, 'trash', 'Delete', 'rose')}</td></tr>`, 6, 'No payments recorded.');
     const fees = window.feeInvoices.filter(f => match(f.clientName, f.number, ...f.lines.map(l => l.desc))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     const statusOf = f => (Billing.allocate(f.clientName).find(d => d.id === f.id) || { status: 'Unpaid' }).status;
     UI.paged('fees', $('feeInvoicesBody'), fees, f => { const st = statusOf(f), overdue = st !== 'Paid' && f.dueDate && f.dueDate < Dates.today(); return `<tr><td class="p-3 font-mono font-bold">${esc(f.number)}</td><td class="p-3 font-mono">${esc(f.date)}</td><td class="p-3 font-bold">${esc(f.clientName)}${f.settlementId ? '<span class="ts-badge ts-badge-info ml-1">From settlement</span>' : ''}${f.retainerMonth ? '<span class="ts-badge ts-badge-purple ml-1">Retainer</span>' : ''}</td><td class="p-3 text-right font-mono font-bold">${Money.fmt(f.total)}</td>
         <td class="p-3 text-center"><span class="ts-badge ${st === 'Paid' ? 'ts-badge-ok' : overdue ? 'ts-badge-bad' : st === 'Partial' ? 'ts-badge-warn' : 'ts-badge-muted'}">${overdue ? 'Overdue' : st}</span></td>
-        <td class="p-3 text-center whitespace-nowrap">${actionBtn('fee-pdf', f.id, 'file-pdf', 'PDF', 'rose')}${actionBtn('fee-print', f.id, 'language', 'Print English / Arabic', 'slate')}${actionBtn('fee-whatsapp', f.id, 'paper-plane', 'Send on WhatsApp', 'emerald')}${actionBtn('fee-edit', f.id, 'pen', 'Edit', 'sky')}${actionBtn('fee-delete', f.id, 'trash', 'Delete', 'rose')}</td></tr>`; }, 6, 'No fee invoices yet.');
+        <td class="p-3 text-center whitespace-nowrap">${actionBtn('fee-pdf', f.id, 'file-pdf', 'PDF', 'rose')}${actionBtn('fee-print', f.id, 'language', 'Print English / Arabic', 'slate')}${actionBtn('fee-send', f.id, 'paper-plane', 'Send by WhatsApp or email', 'emerald')}${actionBtn('fee-edit', f.id, 'pen', 'Edit', 'sky')}${actionBtn('fee-delete', f.id, 'trash', 'Delete', 'rose')}</td></tr>`; }, 6, 'No fee invoices yet.');
     const stSel = $('statementClient');
     if (stSel && stSel.options.length !== window.clientsList.length) { const cur = stSel.value || window.activeClient; stSel.innerHTML = window.clientsList.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join(''); stSel.value = cur; }
     const sname = val('statementClient') || window.activeClient, rows = Billing.statementRows(sname);
@@ -6252,7 +6255,7 @@ const ReturnFile = {
                     <div class="flex gap-1 flex-none"><label class="ts-btn ts-btn-ghost cursor-pointer"><i class="fa-solid fa-paperclip mr-1"></i>Attach<input type="file" class="hidden" accept="application/pdf,image/png,image/jpeg" data-rf-attach="${slot}"></label><button type="button" class="ts-btn ts-btn-ghost hidden" data-rf-remove="${slot}" aria-label="Remove ${label}"><i class="fa-solid fa-xmark"></i></button></div></div>`).join('')}</div>`,
             read: root => ({ client: root.querySelector('#rfClient').value, from: root.querySelector('#rfFrom').value, to: root.querySelector('#rfTo').value, fee: root.querySelector('#rfFee').value,
                 parts: Object.fromEntries([...root.querySelectorAll('[data-rf]')].map(x => [x.dataset.rf, x.checked])) }),
-            buttons: [{ label: 'Cancel', value: null }, { label: 'Download return file', value: 'go', variant: 'primary' }]
+            buttons: [{ label: 'Cancel', value: null }, { label: 'Send by WhatsApp / email', value: 'send' }, { label: 'Download return file', value: 'go', variant: 'primary' }]
         });
         const root = document.querySelector('.ts-dialog-backdrop:last-of-type');
         const cur = () => ({ client: root.querySelector('#rfClient').value, from: root.querySelector('#rfFrom').value, to: root.querySelector('#rfTo').value });
@@ -6292,7 +6295,7 @@ const ReturnFile = {
         if (!r) return;
         if (!r.data.from || !r.data.to) return UI.toast('Choose the From and To months.', { type: 'error' });
         if (r.data.from > r.data.to) return UI.toast('"From" is later than "To".', { type: 'error' });
-        await ReturnFile.build(r.data);
+        await ReturnFile.build({ ...r.data, send: r.value === 'send' });
     },
     /** Pure layout of the cover, matching the printed cover sheet used in the office. */
     cover(doc, c, from, to) {
@@ -6315,7 +6318,7 @@ const ReturnFile = {
         await OCR.load(ReturnFile.LIB, () => window.PDFLib);
         return window.PDFLib;
     },
-    async build({ client, from, to, fee, parts }) {
+    async build({ client, from, to, fee, parts, send }) {
         const c = State.client(client); if (!c) return;
         if (!UI.needLib(window.jspdf && window.jspdf.jsPDF, 'The PDF library')) return;
         UI.toast('Building the return file...', { type: 'info', duration: 2500 });
@@ -6345,6 +6348,10 @@ const ReturnFile = {
         if (atts.length) {
             try { bytes = await ReturnFile.merge(bytes, atts); }
             catch (err) { console.error(err); UI.toast('The attachments could not be added (' + (err.message || err) + '). Downloading the report pages only.', { type: 'error', duration: 9000 }); }
+        }
+        if (send) {
+            await ReportSend.send(client, 'VAT Return File', [`Period: ${period}`], { blob: new Blob([bytes], { type: 'application/pdf' }), name: `${safeFile(client)} - VAT Return ${safeFile(period)}.pdf` });
+            return bytes;
         }
         downloadBlob(new Blob([bytes], { type: 'application/pdf' }), `${safeFile(client)} - VAT Return ${safeFile(period)}.pdf`);
         Audit.log('Downloaded VAT return file', `${period}, ${atts.length} attachment(s)`, client);
@@ -6534,6 +6541,93 @@ document.addEventListener('click', e => {
     else if (t.dataset.tour === 'back') { Tutorial.unspot(); Tutorial.open(Tutorial.backTo || 0); }
 });
 function renderTutorial() { Tutorial.render(); }
+
+
+/* ---------- 12z. Send any report to the client by WhatsApp or email ----------
+   A web page cannot attach a file to WhatsApp or an email by itself. Where the device has a share menu the PDF
+   goes with the message ("Share with PDF"); otherwise the PDF is downloaded, the chat or email opens with the
+   message filled in, and the user attaches the file. */
+const ReportSend = {
+    viewId: '',
+    /** Runs a PDF export and returns { blob, name } instead of downloading it. Null when nothing was produced. */
+    capture(fn) {
+        let got = null;
+        Pdf.sink = (doc, name) => { got = { blob: doc.output('blob'), name }; };
+        try { fn(); } finally { Pdf.sink = null; }
+        return got;
+    },
+    canShare(file) { try { return !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { return false; } },
+    async send(clientName, title, lines, got) {
+        if (!got) return;                                   // the export has already said why (no rows, library missing)
+        const c = State.client(clientName); if (!c) return UI.toast('Choose a client first.', { type: 'error' });
+        const file = new File([got.blob], got.name, { type: 'application/pdf' }), share = ReportSend.canShare(file);
+        const text = `Dear ${c.name},\n\nPlease find attached: ${title}${lines.length ? '\n\n' + lines.join('\n') : ''}${SendDesk.sign()}`;
+        const r = await UI.dialog({ title: `Send to ${c.name}`, wide: true,
+            html: `<p class="text-xs"><i class="fa-solid fa-file-pdf text-rose-600 mr-1"></i><b>${esc(got.name)}</b> (${Math.max(1, Math.round(got.blob.size / 1024)).toLocaleString('en-US')} KB)</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                <label class="text-xs font-semibold">WhatsApp number<input id="rsMobile" class="ts-input mt-1" value="${esc(c.mobile || '')}" placeholder="05XXXXXXXX"></label>
+                <label class="text-xs font-semibold">Email<input id="rsEmail" type="email" class="ts-input mt-1" value="${esc(c.email || '')}" placeholder="client@example.com"></label></div>
+                <label class="text-xs font-semibold block mt-2">Message (you can edit it)<textarea id="rsText" rows="8" class="ts-input mt-1">${esc(text)}</textarea></label>
+                <p class="ts-hint"><b>WhatsApp</b> and <b>Email</b> download the PDF and open the chat or email with this message. Attach the downloaded PDF there, then press send.${share ? ' <b>Share with PDF</b> opens this device\'s share menu with the PDF already attached; you choose the app and the contact.' : ''}</p>`,
+            read: root => ({ mobile: root.querySelector('#rsMobile').value.trim(), email: root.querySelector('#rsEmail').value.trim(), text: root.querySelector('#rsText').value }),
+            buttons: [{ label: 'Cancel', value: null }, { label: 'Download', value: 'dl' }, { label: 'Email', value: 'email' }, ...(share ? [{ label: 'Share with PDF', value: 'share' }] : []), { label: 'WhatsApp', value: 'wa', variant: 'primary' }] });
+        if (!r) return;
+        const f = r.data, phone = Phone.wa(f.mobile);
+        if (r.value === 'wa' && !phone) return UI.toast('Enter a WhatsApp number first.', { type: 'error' });
+        if (r.value === 'email' && !/^\S+@\S+\.\S+$/.test(f.email)) return UI.toast('Enter a valid email address first.', { type: 'error' });
+        if (r.value === 'share') {
+            try { await navigator.share({ files: [file], title, text: f.text }); }
+            catch (e) { if (e && e.name === 'AbortError') return; return UI.toast('This device could not share the file. Use WhatsApp or Email instead.', { type: 'error', duration: 7000 }); }
+        } else {
+            downloadBlob(got.blob, got.name);
+            if (r.value === 'wa') window.open(`https://wa.me/${phone}?text=${encodeURIComponent(f.text)}`, '_blank', 'noopener');
+            if (r.value === 'email') SendDesk.mail(`mailto:${encodeURIComponent(f.email).replace('%40', '@')}?subject=${encodeURIComponent(`${title} - ${c.name}`)}&body=${encodeURIComponent(f.text)}`);
+        }
+        if (!c.mobile && f.mobile) c.mobile = f.mobile;
+        if (!c.email && f.email) c.email = f.email;
+        Audit.log({ wa: 'Opened WhatsApp to send report', email: 'Opened email to send report', share: 'Shared report', dl: 'Downloaded report' }[r.value], title, c.name);
+        commit(); ClientView.refresh();
+        UI.toast(r.value === 'share' ? 'Passed to the app you chose.' : r.value === 'dl' ? 'PDF downloaded.' : `PDF downloaded. Attach it in ${r.value === 'wa' ? 'WhatsApp' : 'the email'} and press send.`, { duration: 8000 });
+    },
+    settlementLines(v) {
+        const w = Money.num(v.netVatWhole);
+        return [`Period: ${Dates.periodLabel(v.from, v.to)}`, `${w < 0 ? 'VAT claimable' : 'VAT payable'}: ${Money.aed(Math.abs(w))}`, `Total amount due: ${Money.aed(v.totalAmountDue)}`];
+    },
+    settlement(id) {
+        const r = window.savedSettlements.find(x => x.id === id); if (!r) return;
+        return ReportSend.send(r.clientName, 'VAT Settlement Statement', ReportSend.settlementLines(r), ReportSend.capture(() => settlementPdf(r, r.clientName, `${r.from || 'Start'} to ${r.to || 'Present'}`, `Saved: ${(r.savedAt || '').slice(0, 10)}`, `${r.clientName}_VAT_Settlement_${(r.savedAt || '').slice(0, 10)}`)));
+    },
+    receipt(id) { const p = window.paymentLedger.find(x => x.id === id); if (p) return ReportSend.send(p.clientName, 'Payment Receipt', [`Amount: ${Money.aed(p.amount)}`, `Date: ${p.date || '-'}`], ReportSend.capture(() => Billing.receiptPdf(id))); },
+    fee(id) { const f = window.feeInvoices.find(x => x.id === id); if (f) return ReportSend.send(f.clientName, `Invoice ${f.number}`, [`Total: ${Money.aed(f.total)}`, ...(f.dueDate ? [`Due: ${f.dueDate}`] : [])], ReportSend.capture(() => FeeInvoices.pdf(id))); },
+    statement(name) { const b = Billing.balance(name); return ReportSend.send(name, 'Statement of Account', [b < 0 ? `Credit balance: ${Money.aed(-b)}` : `Balance due: ${Money.aed(b)}`], ReportSend.capture(() => Billing.statementPdf(name))); },
+    profile(c) { return ReportSend.send(c.name, 'Client Profile', [], ReportSend.capture(() => ClientView.pdf())); },
+    /** The report on the current screen. */
+    screen(kind) {
+        const a = window.activeClient, per = p => { const { from, to } = Reports.range(p); return [`Period: ${Dates.periodLabel(from, to)}`]; };
+        if (kind === 'settlement') { const { from, to } = Reports.range('settlement'), v = { ...calcSettlementValues(), from, to }; return ReportSend.send(a, 'VAT Settlement Statement', ReportSend.settlementLines(v), ReportSend.capture(exportVatSettlementPdf)); }
+        if (kind === 'vat') return ReportSend.send(a, '5% VAT Input Report', per('vatReport'), ReportSend.capture(() => Exports.vatPdf()));
+        if (kind === 'nonvat') return ReportSend.send(a, 'Non-VAT Purchases Report', per('nonVatReport'), ReportSend.capture(() => Exports.nonVatPdf()));
+        if (kind === 'sales') return ReportSend.send(a, 'Sales Revenue & Output VAT Report', per('salesReport'), ReportSend.capture(() => Exports.salesPdf()));
+        if (kind === 'form201') return ReportSend.send(a, 'VAT Return (Form 201) Working', per('form201'), ReportSend.capture(exportForm201Pdf));
+        if (kind === 'ct') { const cur = CorpTax.current(); return cur && ReportSend.send(cur.c.name, 'Corporate Tax Computation (Estimate)', [`Year ending ${Filing.short(cur.ym)}`], ReportSend.capture(() => CorpTax.pdf())); }
+        if (kind === 'statement') return ReportSend.statement(val('statementClient') || a);
+        if (kind === 'saved') return ReportSend.settlement(ReportSend.viewId);
+    },
+    /** Adds a Send button beside every PDF export button. */
+    inject() {
+        [['exportVatSettlementPdf()', 'settlement'], ['exportVatReportPdf()', 'vat'], ['exportNonVatPdf()', 'nonvat'], ['exportSalesSummaryPdf()', 'sales'], ['exportForm201Pdf()', 'form201'], ['corpTaxPdf()', 'ct'], ['statementPdf()', 'statement']].forEach(([fn, kind]) => {
+            const b = document.querySelector(`button[onclick="${fn}"]`); if (!b || document.querySelector(`[data-send-report="${kind}"]`)) return;
+            b.insertAdjacentHTML('afterend', `<button type="button" data-send-report="${kind}" class="${kind === 'statement' ? 'ts-btn ts-btn-ghost' : 'bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-md transition flex items-center gap-2'}" title="Send by WhatsApp or email"><i class="fa-solid fa-paper-plane${kind === 'statement' ? ' mr-1' : ''}"></i>Send</button>`);
+        });
+        const v = $('settlementViewPdfBtn');
+        if (v && !document.querySelector('[data-send-report="saved"]')) v.insertAdjacentHTML('afterend', '<button type="button" data-send-report="saved" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white"><i class="fa-solid fa-paper-plane mr-1"></i> Send</button>');
+    }
+};
+document.addEventListener('click', e => {
+    const b = e.target.closest('[data-send-report]'); if (!b) return;
+    if (b.dataset.sendReport === 'saved') UI.closeModal('settlementViewModal');
+    ReportSend.screen(b.dataset.sendReport);
+});
 
 
 /* ---------- Tutorial screenshots, generated by build.ps1 from src/tutorial ---------- */
@@ -7439,6 +7533,7 @@ const App = {
             'edit-client': id => openClientModal(id), 'delete-client': confirmDeleteClient,
             'reactivate-client': id => Clients.setActive(id, true), 'deactivate-client': id => Clients.setActive(id, false),
             'select-client': id => { const c = window.clientsList.find(x => x.id === id); if (c && !c.disabled) { switchActiveClient(c.name); switchTab('dashboard'); UI.toast(`Now working on ${c.name}.`); } },
+            'settlement-send': id => ReportSend.settlement(id), 'receipt-send': id => ReportSend.receipt(id), 'fee-send': id => ReportSend.fee(id),
             'view-client': id => ClientView.open(id), 'send-details': id => SendDesk.details(id),
             'filing-quick-client': id => Filing.quick(id, 'client'),
             'edit-supplier': id => openSupplierModal(id), 'delete-supplier': confirmDeleteSupplier,
@@ -7518,7 +7613,7 @@ const App = {
             RestorePoints.create('Before upgrade to v' + APP_VERSION).finally(commit);
         }
         Billing.syncAll();
-        Entry.injectFields(); Bulk.inject(); FormExtras.inject(); MobileNav.inject(); ClientPicker.inject();
+        Entry.injectFields(); Bulk.inject(); FormExtras.inject(); MobileNav.inject(); ClientPicker.inject(); ReportSend.inject();
         App.populateClients();
         applyWorkflowSettingsToUI();
         App.bindEvents();
@@ -7632,7 +7727,7 @@ Object.assign(window, {
     downloadEncryptedBackup, resetImportMappings: () => { window.workflowSettings.importMappings = {}; commit(); MoreSettings.render(); UI.toast('Saved column layouts cleared.'); },
     renderAudit: debounce(() => AuditView.render(), 120), exportAudit: () => AuditView.exportExcel(), syncSheets: () => Sheets.push(false), toggleSheetsAuto: () => { lsSet(Sheets.AUTO, $('sheetsAuto').checked ? '1' : '0'); },
     openSearch: () => Search.open(), showShortcuts: () => Shortcuts.help(), openTutorial: () => Tutorial.open(0), openReturnFile: () => ReturnFile.open(),
-    TaxSnap: { version: APP_VERSION, Money, Dates, Tax, Excel, State, Sync, Meta, Local, RestorePoints, Phone, Compliance, Filing, Health, Auth, CloudAuth, FirebaseAdapter, Clients, ClientPicker, ClientView, SendDesk, DocBatch, Merge, Tasks, Docs, Logins, LoginVault, DocExpiry, DocFiles, Carry, App, UI, Billing, FeeInvoices, BankImport, Merge, Vault, OCR, CorpTax, Locks, Audit, Bulk, Recurring, Messages, Search, VAT_CATS, Tutorial, TUTORIAL, ReturnFile }
+    TaxSnap: { version: APP_VERSION, Money, Dates, Tax, Excel, State, Sync, Meta, Local, RestorePoints, Phone, Compliance, Filing, Health, Auth, CloudAuth, FirebaseAdapter, Clients, ClientPicker, ClientView, SendDesk, ReportSend, DocBatch, Merge, Tasks, Docs, Logins, LoginVault, DocExpiry, DocFiles, Carry, App, UI, Billing, FeeInvoices, BankImport, Merge, Vault, OCR, CorpTax, Locks, Audit, Bulk, Recurring, Messages, Search, VAT_CATS, Tutorial, TUTORIAL, ReturnFile }
 });
 
 /* ---------- Boot ---------- */
