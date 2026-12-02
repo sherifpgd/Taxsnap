@@ -519,6 +519,27 @@ button.filing-stat:hover { transform: translateY(-1px); }
 .filing-stat.ts-card-on { outline: 2px solid #10b981; box-shadow: 0 0 0 4px var(--ring); }
 .filing-byclient { background: rgba(14,165,233,.16) !important; color: #38bdf8 !important; border-color: rgba(14,165,233,.45) !important; }
 html.light .filing-byclient { background: #e0f2fe !important; color: #0369a1 !important; }
+
+/* v7.2: client profile and multi-document dialog */
+.ts-cv-avatar { width: 54px; height: 54px; flex: none; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; background: var(--accent-grad); }
+.ts-cv-tabs { display: flex; gap: .35rem; overflow-x: auto; padding-bottom: .4rem; border-bottom: 1px solid var(--line); }
+.ts-cv-tabs button { white-space: nowrap; padding: .5rem .8rem; border-radius: 11px; font-size: .75rem; font-weight: 600; color: var(--muted); }
+.ts-cv-tabs button.is-on { background: rgba(16,185,129,.15); color: var(--ink); }
+.ts-cv-att { display: flex; width: 100%; align-items: center; gap: .8rem; text-align: left; padding: .65rem .8rem; margin-bottom: .45rem; border-radius: 13px; border: 1px solid var(--line); border-left: 3px solid #38bdf8; background: var(--surface-2); font-size: .78rem; }
+.ts-cv-att span { flex: 1; min-width: 0; }
+.ts-cv-att small { display: block; color: var(--muted); font-size: 11px; }
+.ts-cv-att > i:last-child { color: var(--muted); font-size: .65rem; }
+.ts-cv-att.is-bad { border-left-color: #f43f5e; }
+.ts-cv-att.is-warn { border-left-color: #f59e0b; }
+.ts-cv-att.is-bad > i:first-child { color: #f43f5e; }
+.ts-cv-att.is-warn > i:first-child { color: #f59e0b; }
+.ts-cv-kv { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid var(--line); font-size: .75rem; }
+.ts-cv-kv span { color: var(--muted); }
+.ts-cv-kv b { text-align: right; overflow-wrap: anywhere; }
+.ts-cv-line { padding: .45rem 0; border-bottom: 1px solid var(--line); font-size: .75rem; }
+.ts-cv-line small { display: block; color: var(--muted); font-size: 10px; }
+.ts-cv-line span { overflow-wrap: anywhere; }
+.ts-docrow { padding: .75rem; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); }
 </style>
 </head>
 <body class="locked bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col antialiased">
@@ -642,6 +663,10 @@ html.light .filing-byclient { background: #e0f2fe !important; color: #0369a1 !im
                 <button onclick="switchTab('compliance')" class="sidebar-tab flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-full text-left" data-tab="compliance">
                     <i class="fa-solid fa-shield-halved w-5 text-emerald-600"></i>
                     <span>Filing &amp; Payment List</span>
+                </button>
+                <button onclick="switchTab('clientview')" class="sidebar-tab flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-full text-left" data-tab="clientview">
+                    <i class="fa-solid fa-address-card w-5 text-sky-500"></i>
+                    <span>Client Profile</span>
                 </button>
                 <button onclick="switchTab('filingcal')" class="sidebar-tab flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition w-full text-left" data-tab="filingcal">
                     <i class="fa-solid fa-calendar-days w-5 text-emerald-500"></i>
@@ -1890,6 +1915,11 @@ html.light .filing-byclient { background: #e0f2fe !important; color: #0369a1 !im
                 <div id="ctBody" class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm"></div>
             </div>
 
+            <!-- Client Profile Tab (filled by ClientView) -->
+            <div id="tab-clientview" class="tab-content">
+                <div id="clientViewBody" class="space-y-5"></div>
+            </div>
+
             <!-- Service Requests Tab -->
             <div id="tab-tasks" class="tab-content space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-4">
@@ -1926,7 +1956,7 @@ html.light .filing-byclient { background: #e0f2fe !important; color: #0369a1 !im
                         <p class="text-xs text-slate-500 dark:text-slate-400">Licenses, IDs and certificates with expiry alerts, and portal logins kept encrypted</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="newDocument()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-md transition flex items-center gap-2"><i class="fa-solid fa-file-circle-plus"></i> Add Document</button>
+                        <button type="button" onclick="newDocument()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-md transition flex items-center gap-2"><i class="fa-solid fa-file-circle-plus"></i> Add Documents</button>
                         <button type="button" onclick="newLogin()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-md transition flex items-center gap-2"><i class="fa-solid fa-key"></i> Add Login</button>
                         <button type="button" onclick="enableDocAlerts()" class="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2"><i class="fa-solid fa-bell"></i> Desktop alerts</button>
                     </div>
@@ -2122,6 +2152,16 @@ html.light .filing-byclient { background: #e0f2fe !important; color: #0369a1 !im
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" for="modalClientTin">TIN Number</label>
+                        <input type="text" id="modalClientTin" inputmode="numeric" maxlength="20" placeholder="10 digits" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" for="modalClientEmail">Email</label>
+                        <input type="text" id="modalClientEmail" inputmode="email" autocomplete="off" placeholder="client@example.com" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
                         <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1" for="modalClientVatReg">VAT Registration</label>
                         <select id="modalClientVatReg" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none">
                             <option value="registered">Registered for VAT</option>
@@ -2213,7 +2253,7 @@ window.TAXSNAP_CLOUD = {"apiKey":"AIzaSyDYw6okqpMhbrTF-omaomBYX0D_dysnHxU","auth
 'use strict';
 
 /* ---------- 1. Config ---------- */
-const APP_VERSION = '7.0.0';
+const APP_VERSION = '7.2.0';
 const VAT_RATE = 0.05;
 const TOLERANCE = 0.05;          // AED difference accepted between before + VAT and total
 const PAGE_SIZE = 200;           // rows rendered per table before "Show more"
@@ -2602,6 +2642,7 @@ const State = {
             c.disabled = !!c.disabled; c.ctYearEnd = c.ctYearEnd || 'December';
             if (!['registered', 'deregistered', 'none'].includes(c.vatReg)) c.vatReg = 'registered';
             c.vatDeregDate = Dates.normalize(c.vatDeregDate) || '';
+            c.tin = String(c.tin ?? ''); c.email = String(c.email ?? '');
             if (!Array.isArray(c.notes)) c.notes = [];
             if (!c.fees || typeof c.fees !== 'object') c.fees = { perFiling: 0, retainer: 0, bankCharge: 0 };
             if (!c.docs || typeof c.docs !== 'object') c.docs = {};
@@ -4507,6 +4548,257 @@ const Filing = {
 };
 
 
+/* ---------- 10y. Sending client details, adding several documents, and the client profile ---------- */
+
+/* ---- Send text to a client by WhatsApp or email ----
+   Links (wa.me, mailto) stay in browser history, so messages holding a password are copied to the clipboard
+   and pasted by the user unless they choose otherwise. */
+const SendDesk = {
+    sign() { const b = window.workflowSettings.business || {}; return b.name ? `\n\nRegards,\n${b.name}` : ''; },
+    async compose({ c, title, subject, text, sensitive = false, log }) {
+        const r = await UI.dialog({ title, wide: true,
+            html: `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="text-xs font-semibold">WhatsApp number<input id="sdMobile" class="ts-input mt-1" value="${esc(c.mobile || '')}" placeholder="05XXXXXXXX"></label>
+                <label class="text-xs font-semibold">Email<input id="sdEmail" type="email" class="ts-input mt-1" value="${esc(c.email || '')}" placeholder="client@example.com"></label></div>
+                <label class="text-xs font-semibold block mt-2">Message (you can edit it)<textarea id="sdText" rows="9" class="ts-input mt-1" spellcheck="false">${esc(text)}</textarea></label>
+                ${sensitive ? `<label class="flex items-start gap-2 text-xs mt-2"><input type="checkbox" id="sdPrefill" class="w-4 h-4 mt-0.5"><span><b>Fill the message in for me.</b> Faster, but the password stays in this browser's history. Left unticked, the message is copied and you paste it into the chat or email.</span></label>
+                <p class="ts-hint">This message contains login details. Check the number or address before sending.</p>` : ''}`,
+            read: root => ({ mobile: root.querySelector('#sdMobile').value.trim(), email: root.querySelector('#sdEmail').value.trim(), text: root.querySelector('#sdText').value, prefill: root.querySelector('#sdPrefill') ? root.querySelector('#sdPrefill').checked : true }),
+            buttons: [{ label: 'Cancel', value: null }, { label: 'Copy', value: 'copy' }, { label: 'Email', value: 'email' }, { label: 'WhatsApp', value: 'wa', variant: 'primary' }] });
+        if (!r) return;
+        const f = r.data, phone = Phone.wa(f.mobile);
+        if (r.value === 'wa' && !phone) return UI.toast('Enter a WhatsApp number first.', { type: 'error' });
+        if (r.value === 'email' && !/^\S+@\S+\.\S+$/.test(f.email)) return UI.toast('Enter a valid email address first.', { type: 'error' });
+        if (r.value === 'copy' || !f.prefill) {
+            try { await navigator.clipboard.writeText(f.text); }
+            catch (e) { return UI.toast('The browser blocked copying, so nothing was opened. Tick "Fill the message in for me", or copy the text by hand.', { type: 'error', duration: 8000 }); }
+        }
+        if (r.value === 'wa') window.open(`https://wa.me/${phone}${f.prefill ? '?text=' + encodeURIComponent(f.text) : ''}`, '_blank', 'noopener');
+        if (r.value === 'email') SendDesk.mail(`mailto:${encodeURIComponent(f.email).replace('%40', '@')}?subject=${encodeURIComponent(subject)}${f.prefill ? '&body=' + encodeURIComponent(f.text) : ''}`);
+        if (!c.mobile && f.mobile) c.mobile = f.mobile;
+        if (!c.email && f.email) c.email = f.email;
+        Audit.log(r.value === 'copy' ? 'Copied to send' : r.value === 'wa' ? 'Opened WhatsApp to send' : 'Opened email to send', log, c.name);   // never the message itself
+        commit(); ClientView.refresh();
+        UI.toast(r.value === 'copy' ? 'Message copied.' : f.prefill ? `${r.value === 'wa' ? 'WhatsApp' : 'Your email app'} opened. Press send there.` : `Message copied. Paste it (Ctrl+V) in ${r.value === 'wa' ? 'WhatsApp' : 'the email'} and send.`, { duration: 7000 });
+    },
+    mail(href) { const a = document.createElement('a'); a.href = href; a.click(); },
+    /** TIN / TRN message. */
+    details(id) {
+        const c = window.clientsList.find(x => x.id === id); if (!c) return;
+        if (!c.tin && !c.trn) return UI.toast(`No TIN or TRN is saved for ${c.name}. Add it with Edit.`, { type: 'warn' });
+        return SendDesk.compose({ c, title: `Send TIN / TRN: ${c.name}`, subject: `Tax numbers for ${c.name}`, log: [c.tin && 'TIN', c.trn && 'TRN'].filter(Boolean).join(', '),
+            text: `Dear ${c.name},\n\nYour tax registration details:${c.tin ? `\nTIN: ${c.tin}` : ''}${c.trn ? `\nTRN: ${c.trn}` : ''}${SendDesk.sign()}` });
+    },
+    /** One or more saved portal logins of a single client. */
+    async logins(ids) {
+        const list = ids.map(id => window.clientLogins.find(l => l.id === id)).filter(Boolean); if (!list.length) return;
+        const c = State.client(list[0].clientName); if (!c) return UI.toast('The client of this login no longer exists.', { type: 'error' });
+        const mine = list.filter(l => l.clientName === c.name);
+        if (mine.some(l => l.secret) && !await LoginVault.unlock()) return;
+        const parts = [];
+        for (const l of mine) {
+            if (l.kind === 'uaepass') { parts.push(`${l.portal}\nLogin with: UAE Pass\nUAE Pass number: ${l.uaePass}${l.uaePassHolder ? `\nHolder: ${l.uaePassHolder}` : ''}`); continue; }
+            let pass = '';
+            if (l.secret) { try { pass = await LoginVault.dec(l.secret); } catch (e) { return UI.toast(`The ${l.portal} password was saved with a different master passphrase, so it cannot be sent.`, { type: 'error', duration: 7000 }); } }
+            parts.push(`${l.portal}\nUsername: ${l.username}${pass ? `\nPassword: ${pass}` : ''}`);
+        }
+        return SendDesk.compose({ c, title: `Send login details: ${c.name}`, subject: `Login details for ${c.name}`, sensitive: mine.some(l => l.secret), log: 'Login: ' + mine.map(l => l.portal).join(', '),
+            text: `Dear ${c.name},\n\nYour login details:\n\n${parts.join('\n\n')}\n\nPlease keep these details private.${SendDesk.sign()}` });
+    }
+};
+
+/* ---- Add several documents for one client in one go ---- */
+const DocBatch = {
+    GUESS: [[/licen[cs]e|trade/i, 'Trade License'], [/passport/i, 'Passport'], [/visa/i, 'Residence Visa'], [/emirates|\beid\b/i, 'Emirates ID'], [/vat|trn/i, 'VAT Certificate'], [/corporate|\bct\b/i, 'CT Certificate'], [/ejari|tenancy|lease/i, 'Tenancy Contract (Ejari)'], [/\bmoa\b|memorandum/i, 'Memorandum of Association'], [/poa|attorney/i, 'Power of Attorney'], [/iban|bank/i, 'Bank Letter / IBAN'], [/establishment/i, 'Establishment Card']],
+    guess(name) { const s = name.replace(/[_\-.]+/g, ' '); const hit = DocBatch.GUESS.find(([re]) => re.test(s)); return hit ? hit[1] : 'Other'; },
+    row(file) {
+        const el = document.createElement('div');
+        el.className = 'ts-docrow'; el._file = file || null;
+        el.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2"><span class="text-[11px] font-bold truncate" data-dm-name>${file ? esc(file.name) : 'No file attached'}</span><span class="flex gap-1 shrink-0"><label class="ts-chip-btn cursor-pointer"><i class="fa-solid fa-paperclip"></i> File<input type="file" class="hidden" accept=".pdf,image/*" data-dm-file></label><button type="button" class="ts-icon-btn" data-dm-del title="Remove this document" aria-label="Remove this document"><i class="fa-solid fa-xmark"></i></button></span></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select class="ts-input" data-k="type" aria-label="Document type">${DESK.opts(DESK.DOC_TYPES, file ? DocBatch.guess(file.name) : 'Trade License')}</select>
+            <input class="ts-input" data-k="number" placeholder="Document number" aria-label="Document number">
+            <input class="ts-input" data-k="holder" placeholder="Holder name (owner, partner...)" aria-label="Holder">
+            <label class="text-[10px] font-semibold">Expiry date<input type="date" class="ts-input" data-k="expiry"></label></div>`;
+        return el;
+    },
+    async open(presetClient) {
+        const p = UI.dialog({ title: 'Add documents', wide: true,
+            html: `<label class="text-xs font-semibold block">Client<select id="dmClient" class="ts-input mt-1">${DESK.clientOpts(presetClient || window.activeClient)}</select></label>
+                <div class="flex flex-wrap gap-2 mt-3"><label class="ts-chip-btn cursor-pointer"><i class="fa-solid fa-upload"></i> Choose several files<input type="file" id="dmFiles" class="hidden" multiple accept=".pdf,image/*"></label><button type="button" class="ts-chip-btn" data-dm-add><i class="fa-solid fa-plus"></i> Add another</button></div>
+                <p class="text-[11px] text-slate-500 mt-2">One box per document. PDF or image, up to 3 MB each. The type is guessed from the file name, so check it.</p>
+                <div id="dmRows" class="space-y-3 mt-2"></div>`,
+            read: root => ({ client: root.querySelector('#dmClient').value, rows: [...root.querySelectorAll('.ts-docrow')].map(el => ({ file: el._file, ...Object.fromEntries([...el.querySelectorAll('[data-k]')].map(i => [i.dataset.k, i.value.trim()])) })) }),
+            buttons: [{ label: 'Cancel', value: null }, { label: 'Save documents', value: 'ok', variant: 'primary' }] });
+        const box = document.getElementById('dmRows'); if (box) box.appendChild(DocBatch.row());
+        const r = await p; if (!r) return;
+        // A box left completely untouched is not a document.
+        const rows = r.data.rows.filter(x => x.file || x.number || x.holder || x.expiry);
+        if (!r.data.client) return UI.toast('Choose a client.', { type: 'error' });
+        if (!rows.length) return UI.toast('Nothing to save: attach a file or fill in a number, holder or expiry date.', { type: 'warn' });
+        const now = new Date().toISOString(); let localOnly = 0, failed = 0;
+        for (const x of rows) {
+            const doc = { id: uid('doc'), clientName: r.data.client, docType: x.type, number: x.number, holder: x.holder, issue: '', expiry: x.expiry, remindDays: DESK.remindDays(), notes: '', createdAt: now, updatedAt: now };
+            if (x.file) {
+                const fileId = uid('file');
+                try {
+                    doc.fileInCloud = await DocFiles.put(fileId, x.file);
+                    doc.fileId = fileId; doc.fileName = x.file.name; doc.fileParts = Math.ceil(x.file.size * 1.37 / DocFiles.CHUNK) + 1;
+                    if (!doc.fileInCloud) localOnly++;
+                } catch (e) { console.error(e); failed++; }
+            }
+            window.clientDocuments.unshift(doc);
+        }
+        Audit.log('Added documents', `${rows.length}: ${rows.map(x => x.type).join(', ')}`, r.data.client);
+        commit(); renderDocuments(); DocExpiry.notify(); ClientView.refresh();
+        UI.toast(`${rows.length} document${rows.length === 1 ? '' : 's'} added for ${r.data.client}.${failed ? ` ${failed} file(s) could not be stored; attach them again.` : ''}`, failed ? { type: 'error', duration: 9000 } : {});
+        if (localOnly && FirebaseAdapter.readConfig()) UI.toast(`${localOnly} file(s) are on this device only. Sign in to the cloud and attach them again to see them elsewhere.`, { type: 'warn', duration: 8000 });
+    },
+    setFile(el, file) {
+        if (file.size > DocFiles.MAX) return UI.toast(`${file.name} is larger than 3 MB and was not added.`, { type: 'error', duration: 7000 });
+        el._file = file; el.querySelector('[data-dm-name]').textContent = file.name;
+        const t = DocBatch.guess(file.name); if (t !== 'Other') el.querySelector('[data-k=type]').value = t;
+    }
+};
+document.addEventListener('click', e => {
+    const add = e.target.closest('[data-dm-add]'); if (add) return void $('dmRows').appendChild(DocBatch.row());
+    const del = e.target.closest('[data-dm-del]'); if (del) del.closest('.ts-docrow').remove();
+});
+document.addEventListener('change', e => {
+    if (e.target.id === 'dmFiles') {
+        const box = $('dmRows');
+        [...e.target.files].forEach(file => {
+            if (file.size > DocFiles.MAX) return UI.toast(`${file.name} is larger than 3 MB and was not added.`, { type: 'error', duration: 7000 });
+            const blank = [...box.children].find(el => !el._file && [...el.querySelectorAll('input[data-k]')].every(i => !i.value));
+            if (blank) DocBatch.setFile(blank, file); else box.appendChild(DocBatch.row(file));
+        });
+        e.target.value = '';
+    } else if (e.target.matches('[data-dm-file]') && e.target.files[0]) DocBatch.setFile(e.target.closest('.ts-docrow'), e.target.files[0]);
+});
+
+/* ---- Client profile: one page with everything about a client ---- */
+const ClientView = {
+    id: '', sec: 'overview',
+    SECTIONS: [['overview', 'Overview', 'fa-gauge'], ['filings', 'Filings', 'fa-calendar-check'], ['settlements', 'Settlements', 'fa-scale-balanced'], ['payments', 'Billing', 'fa-wallet'], ['documents', 'Documents', 'fa-id-card'], ['logins', 'Logins', 'fa-key'], ['requests', 'Requests', 'fa-list-check'], ['activity', 'Notes & activity', 'fa-clock-rotate-left']],
+    client() { return window.clientsList.find(c => c.id === ClientView.id) || State.client(window.activeClient) || null; },
+    open(id) { ClientView.id = id; ClientView.sec = 'overview'; switchTab('clientview'); },
+    refresh() { if (activeTab() === 'clientview') ClientView.render(); },
+    types: c => [...(Filing.hasVat(c) || Object.keys(c.filings || {}).some(k => k.startsWith('VAT:')) ? ['VAT'] : []), ...(c.ctEligible === 'Yes' || Object.keys(c.filings || {}).some(k => k.startsWith('CT:')) ? ['CT'] : [])],
+    /** Open periods that still need filing. An inactive or non-CT client is not chased. */
+    pending(c, type, today = Dates.today()) { return c.disabled || (type === 'CT' && c.ctEligible !== 'Yes') ? [] : Filing.open(c, type, today); },
+    /** Filed, open and the next upcoming period, newest first. */
+    filings(c, today = Dates.today()) {
+        const out = [];
+        ClientView.types(c).forEach(type => {
+            const recs = Object.keys(c.filings || {}).filter(k => k.startsWith(type + ':')).map(k => k.slice(type.length + 1));
+            const pend = ClientView.pending(c, type, today);
+            let next = '';
+            if (!c.disabled && (type === 'VAT' || c.ctEligible === 'Yes')) next = Filing.list(c, type, today.slice(0, 7), Filing.add(today.slice(0, 7), 12)).filter(ym => !Filing.rec(c, type, ym))[0] || '';
+            [...new Set([...recs, ...pend, ...(next ? [next] : [])])].forEach(ym => out.push({ type, ym, rec: Filing.rec(c, type, ym), state: Filing.state(c, type, ym, today), due: Filing.due(type, ym), label: Filing.label(c, type, ym) }));
+        });
+        return out.sort((a, b) => b.ym.localeCompare(a.ym) || a.type.localeCompare(b.type));
+    },
+    data(c) {
+        const today = Dates.today(), docs = window.clientDocuments.filter(d => d.clientName === c.name).sort((a, b) => (a.expiry || '9999').localeCompare(b.expiry || '9999'));
+        const reports = (window.savedSettlements || []).filter(r => r.clientName === c.name).sort((a, b) => (b.to || '').localeCompare(a.to || '') || (b.savedAt || '').localeCompare(a.savedAt || ''));
+        const tasks = window.serviceTasks.filter(t => t.clientName === c.name).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        const filings = ClientView.filings(c, today);
+        return { today, docs, reports, tasks, filings, logins: window.clientLogins.filter(l => l.clientName === c.name), statement: Billing.statementRows(c.name), balance: Billing.balance(c.name),
+            pendVat: ClientView.pending(c, 'VAT', today), pendCt: ClientView.pending(c, 'CT', today), openTasks: tasks.filter(t => DESK.open(t.status)),
+            expired: docs.filter(d => DocExpiry.state(d) === 'expired'), soon: docs.filter(d => DocExpiry.state(d) === 'soon'),
+            lastFiled: filings.filter(f => f.rec && f.rec.date).sort((a, b) => b.rec.date.localeCompare(a.rec.date))[0] };
+    },
+    /** Everything waiting on someone, most urgent first. */
+    attention(c, x) {
+        const out = [];
+        [['VAT', x.pendVat], ['CT', x.pendCt]].forEach(([type, list]) => list.forEach(ym => {
+            const st = Filing.state(c, type, ym, x.today), docs = Filing.docs(c, type, ym);
+            out.push({ rank: st === 'overdue' ? 0 : st === 'due' ? 2 : 4, cls: st === 'overdue' ? 'bad' : 'warn', icon: 'fa-calendar-xmark', text: `${type === 'CT' ? 'Corporate Tax' : 'VAT return'} ${Filing.label(c, type, ym)}`, sub: Filing.dueText({ due: Filing.due(type, ym) }, x.today) + (docs.missing.length ? `, ${docs.missing.length} of ${docs.items.length} documents missing` : ''), cell: `${c.id}|${type}|${ym}` });
+        }));
+        x.expired.forEach(d => out.push({ rank: 1, cls: 'bad', icon: 'fa-id-card', text: `${d.docType}${d.holder ? ', ' + d.holder : ''} expired`, sub: d.expiry, doc: d.id }));
+        x.soon.forEach(d => out.push({ rank: 3, cls: 'warn', icon: 'fa-id-card', text: `${d.docType}${d.holder ? ', ' + d.holder : ''} expires soon`, sub: `${d.expiry}, in ${DocExpiry.daysLeft(d)} day(s)`, doc: d.id }));
+        x.reports.filter(r => Money.num(r.netVatWhole) > 0 && !r.vatPaidToFta).forEach(r => out.push({ rank: 3, cls: 'warn', icon: 'fa-building-columns', text: `VAT not marked paid, ${Dates.periodLabel(r.from, r.to)}`, sub: Money.aed(r.netVatWhole), report: r.id }));
+        if (x.balance > 0) out.push({ rank: 3, cls: 'warn', icon: 'fa-wallet', text: 'Balance to collect', sub: Money.aed(x.balance), go: 'payments' });
+        x.openTasks.forEach(t => { const late = t.due && t.due < x.today; out.push({ rank: late ? 1 : 4, cls: late ? 'bad' : 'info', icon: 'fa-list-check', text: `${t.service}: ${t.status}`, sub: t.due ? `Due ${t.due}${late ? ', late' : ''}` : 'No due date', task: t.id }); });
+        return out.sort((a, b) => a.rank - b.rank);
+    },
+    table(heads, rows, empty) { return rows.length ? `<div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="text-slate-500 uppercase text-[10px] font-bold"><tr>${heads.map(h => `<th class="p-3 ${h.startsWith('>') ? 'text-right' : ''}">${h.replace(/^>/, '')}</th>`).join('')}</tr></thead><tbody class="divide-y divide-slate-100 dark:divide-slate-800">${rows.join('')}</tbody></table></div>` : `<div class="ts-empty"><i class="fa-regular fa-folder-open"></i>${empty}</div>`; },
+    filedBadge(f) { const m = Filing.STATE[f.state]; return `<span class="ts-badge ts-badge-${m[1]}">${m[0]}${f.rec && f.rec.by === 'client' ? ' by client' : ''}</span>`; },
+    section(c, x) {
+        const td = (v, cls = '') => `<td class="p-3 ${cls}">${v}</td>`, d = v => esc(v ? Dates.display(v) : '-');
+        if (ClientView.sec === 'filings') return ClientView.table(['Tax', 'Period', 'Due', 'Status', 'Filed on', 'Filed by', 'FTA reference', ''], x.filings.map(f => `<tr>${td(f.type === 'CT' ? 'Corporate Tax' : 'VAT', 'font-bold')}${td(esc(f.label))}${td(d(f.due), 'font-mono')}${td(ClientView.filedBadge(f))}${td(d(f.rec && f.rec.date), 'font-mono')}${td(f.rec ? (f.rec.by === 'client' ? 'Client' : 'Us') : '-')}${td(esc((f.rec && f.rec.ref) || '-'), 'font-mono')}<td class="p-3 text-right">${actionBtn('filing-cell', `${c.id}|${f.type}|${f.ym}`, 'arrow-up-right-from-square', 'Open filing', 'sky')}</td></tr>`), 'No filings recorded or due.');
+        if (ClientView.sec === 'settlements') return ClientView.table(['Saved', 'Period', '>Net VAT (whole)', '>Total due', 'VAT', ''], x.reports.map(r => `<tr>${td(d((r.savedAt || '').slice(0, 10)), 'font-mono')}${td(esc(Dates.periodLabel(r.from, r.to)), 'font-mono')}${td(Money.fmt(r.netVatWhole), 'text-right font-mono')}${td(Money.aed(r.totalAmountDue), 'text-right font-mono font-bold')}${td(settlementVatBadge(r))}<td class="p-3 text-right whitespace-nowrap">${settlementActions(r)}</td></tr>`), 'No saved settlement reports.');
+        if (ClientView.sec === 'payments') return `<div class="flex flex-wrap gap-2 mb-3">${[['record-payment', 'fa-plus', 'Record payment'], ['give-discount', 'fa-percent', 'Give discount'], ['client-paid-vat', 'fa-building-columns', 'VAT paid by client']].map(([a, i, l]) => `<button type="button" class="ts-chip-btn" data-action="${a}" data-id="${esc(c.id)}"><i class="fa-solid ${i}"></i> ${l}</button>`).join('')}</div>` + ClientView.table(['Date', 'Description', '>Billed', '>Received', '>Balance'], [...x.statement].reverse().map(r => `<tr>${td(d(r.date), 'font-mono')}${td(esc(r.desc))}${td(r.debit ? Money.fmt(r.debit) : '', 'text-right font-mono')}${td(r.credit ? Money.fmt(r.credit) : '', 'text-right font-mono text-emerald-600')}${td(Money.fmt(r.balance), 'text-right font-mono font-bold')}</tr>`), 'Nothing billed or received yet.');
+        if (ClientView.sec === 'documents') return `<div class="mb-3"><button type="button" class="ts-chip-btn" data-cv="docs"><i class="fa-solid fa-file-circle-plus"></i> Add documents</button></div>` + ClientView.table(['Document', 'Number', 'Issued', 'Expires', 'Status', ''], x.docs.map(k => `<tr>${td(`<b>${esc(k.docType)}</b>${k.holder ? `<div class="text-[10px] text-slate-500">${esc(k.holder)}</div>` : ''}`)}${td(esc(k.number || '-'), 'font-mono')}${td(d(k.issue), 'font-mono')}${td(d(k.expiry), 'font-mono')}${td(DocExpiry.badge(k))}<td class="p-3 text-right whitespace-nowrap">${docActions(k)}</td></tr>`), 'No documents saved.');
+        if (ClientView.sec === 'logins') return `<div class="flex flex-wrap gap-2 mb-3"><button type="button" class="ts-chip-btn" data-cv="login"><i class="fa-solid fa-key"></i> Add login</button>${x.logins.length > 1 ? '<button type="button" class="ts-chip-btn" data-cv="sendall"><i class="fa-solid fa-paper-plane"></i> Send all logins</button>' : ''}</div>` + ClientView.table(['Portal', 'Type', 'Username / UAE Pass no.', 'Password', ''], x.logins.map(l => `<tr>${td(esc(l.portal), 'font-bold')}${td(l.kind === 'uaepass' ? 'UAE Pass' : 'User / password')}${td(esc(l.kind === 'uaepass' ? l.uaePass : l.username), 'font-mono')}${td(l.kind === 'uaepass' ? 'Approve on phone' : l.secret ? `<span data-secret="${esc(l.id)}">••••••••</span>` : 'Not saved', 'font-mono')}<td class="p-3 text-right whitespace-nowrap">${loginActions(l)}</td></tr>`), 'No logins saved.');
+        if (ClientView.sec === 'requests') return `<div class="mb-3"><button type="button" class="ts-chip-btn" data-cv="task"><i class="fa-solid fa-plus"></i> New request</button></div>` + ClientView.table(['Received', 'Service', 'Due', 'Status', '>Fee', ''], x.tasks.map(t => `<tr>${td(d((t.createdAt || '').slice(0, 10)), 'font-mono')}${td(`<b>${esc(t.service)}</b>${t.notes ? `<div class="text-[10px] text-slate-500">${esc(t.notes)}</div>` : ''}`)}${td(d(t.due), 'font-mono')}${td(`<span class="ts-badge ts-badge-${t.status === 'Completed' ? 'ok' : t.status === 'Cancelled' ? 'muted' : 'info'}">${esc(t.status)}</span>`)}${td(t.fee ? Money.fmt(t.fee) : '-', 'text-right font-mono')}<td class="p-3 text-right whitespace-nowrap">${deskBtn('task-wa', t.id, 'fa-brands fa-whatsapp', 'WhatsApp update')}${deskBtn('task-edit', t.id, 'fa-solid fa-pen', 'Edit')}</td></tr>`), 'No service requests.');
+        if (ClientView.sec === 'activity') {
+            const notes = [...(c.notes || [])].sort((a, b) => b.at.localeCompare(a.at)), log = window.auditLog.filter(l => l.client === c.name).slice(0, 80);
+            return `<div class="grid grid-cols-1 lg:grid-cols-2 gap-5"><div><div class="flex items-center justify-between mb-2"><h4 class="text-xs font-bold">Notes</h4><button type="button" class="ts-chip-btn" data-action="client-notes" data-id="${esc(c.id)}"><i class="fa-solid fa-note-sticky"></i> Notes</button></div>${notes.length ? notes.map(n => `<div class="ts-cv-line"><small>${esc(new Date(n.at).toLocaleString())}</small><span>${esc(n.text)}</span></div>`).join('') : '<div class="ts-empty">No notes.</div>'}</div>
+                <div><h4 class="text-xs font-bold mb-2">Activity (latest ${log.length})</h4>${log.length ? log.map(l => `<div class="ts-cv-line"><small>${esc(new Date(l.at).toLocaleString())}, ${esc(l.user)}</small><span><b>${esc(l.action)}</b> ${esc(l.detail)}</span></div>`).join('') : '<div class="ts-empty">No recorded activity.</div>'}</div></div>`;
+        }
+        const att = ClientView.attention(c, x), attr = a => a.cell ? `data-action="filing-cell" data-id="${esc(a.cell)}"` : a.doc ? `data-desk="doc-edit" data-id="${esc(a.doc)}"` : a.task ? `data-desk="task-edit" data-id="${esc(a.task)}"` : a.report ? `data-action="view-settlement" data-id="${esc(a.report)}"` : `data-cv-sec="${esc(a.go)}"`;
+        const kv = (k, v) => `<div class="ts-cv-kv"><span>${k}</span><b>${v || '-'}</b></div>`;
+        return `<div class="grid grid-cols-1 lg:grid-cols-3 gap-5"><div class="lg:col-span-2"><h4 class="text-xs font-bold mb-2">Needs attention (${att.length})</h4>${att.length ? att.map(a => `<button type="button" class="ts-cv-att is-${a.cls}" ${attr(a)}><i class="fa-solid ${a.icon}"></i><span><b>${esc(a.text)}</b><small>${esc(a.sub)}</small></span><i class="fa-solid fa-chevron-right"></i></button>`).join('') : '<div class="ts-empty"><i class="fa-solid fa-circle-check"></i>Nothing pending. All clear.</div>'}
+            <h4 class="text-xs font-bold mt-5 mb-2">Recent filings</h4>${x.filings.filter(f => f.rec).slice(0, 5).map(f => `<div class="ts-cv-line"><small>${d(f.rec.date)}</small><span><b>${f.type === 'CT' ? 'Corporate Tax' : 'VAT'}</b> ${esc(f.label)} ${ClientView.filedBadge(f)}</span></div>`).join('') || '<div class="text-[11px] text-slate-500">None recorded.</div>'}</div>
+            <div><h4 class="text-xs font-bold mb-2">Client details</h4>${kv('TRN', esc(c.trn))}${kv('TIN', esc(c.tin))}${kv('VAT', esc(Filing.vatLabel(c)))}${Filing.hasVat(c) ? kv('VAT filing', esc(c.vatFreq + (c.vatFreq === 'Monthly' ? '' : ': ' + (c.periods || []).join(', ')))) : ''}${kv('Corporate Tax', c.ctEligible === 'Yes' ? `Yes, year end ${esc(c.ctYearEnd)}` : 'Not eligible / exempt')}${kv('Emirate', esc(c.emirate))}${kv('Mobile', esc(c.mobile))}${kv('Email', esc(c.email))}${c.disabled ? kv('Inactive', esc([c.inactiveDate, c.inactiveReason].filter(Boolean).join(', ')) || 'Yes') : ''}${kv('Last filed', x.lastFiled ? `${x.lastFiled.type} ${esc(x.lastFiled.label)}, ${d(x.lastFiled.rec.date)}` : '')}</div></div>`;
+    },
+    render() {
+        const box = $('clientViewBody'); if (!box) return;
+        const c = ClientView.client();
+        if (!c) { box.innerHTML = '<div class="ts-empty">No client to show. Add a client first.</div>'; return; }
+        ClientView.id = c.id;
+        const x = ClientView.data(c), over = list => list.filter(([t, ym]) => Filing.state(c, t, ym, x.today) === 'overdue').length;
+        const late = over([...x.pendVat.map(m => ['VAT', m]), ...x.pendCt.map(m => ['CT', m])]);
+        const kpi = (v, l, cls, sec) => `<button type="button" class="filing-stat ${cls} text-left" data-cv-sec="${sec}"><b>${v}</b>${l}</button>`;
+        const btn = (attr, icon, label) => `<button type="button" class="ts-chip-btn" ${attr}><i class="${icon}"></i> ${label}</button>`, id = `data-id="${esc(c.id)}"`;
+        box.innerHTML = `<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-4"><div class="flex items-center gap-4 min-w-0"><div class="ts-cv-avatar">${esc(c.name.trim().slice(0, 2).toUpperCase())}</div><div class="min-w-0"><h2 class="text-xl font-bold text-slate-900 dark:text-white" style="overflow-wrap:anywhere">${esc(c.name)}</h2>
+                <div class="flex flex-wrap gap-1 mt-1"><span class="ts-badge ts-badge-${c.disabled ? 'muted' : 'ok'}">${c.disabled ? 'Inactive' : 'Active'}</span><span class="ts-badge ts-badge-${c.vatReg === 'deregistered' ? 'warn' : Filing.hasVat(c) ? 'info' : 'muted'}">${esc(Filing.vatLabel(c))}</span>${c.ctEligible === 'Yes' ? '<span class="ts-badge ts-badge-purple">Corporate Tax</span>' : ''}${c.trn ? `<span class="ts-badge ts-badge-muted">TRN ${esc(c.trn)}</span>` : ''}${c.tin ? `<span class="ts-badge ts-badge-muted">TIN ${esc(c.tin)}</span>` : ''}</div></div></div>
+                <label class="text-[10px] font-bold uppercase text-slate-400">View another client<input id="cvPick" list="cvPickList" class="ts-input mt-1" placeholder="Type a name..." autocomplete="off"><datalist id="cvPickList">${[...window.clientsList].sort((a, b) => a.name.localeCompare(b.name)).map(k => `<option value="${esc(k.name)}"></option>`).join('')}</datalist></label></div>
+            <div class="flex flex-wrap gap-2 mt-4">${c.disabled ? '' : btn(`data-action="select-client" ${id}`, 'fa-solid fa-arrow-right-to-bracket', 'Work on client')}${btn(`data-action="edit-client" ${id}`, 'fa-solid fa-pen', 'Edit')}${btn(`data-action="send-details" ${id}`, 'fa-solid fa-paper-plane', 'Send TIN / TRN')}${btn(`data-action="whatsapp" ${id}`, 'fa-brands fa-whatsapp', 'Message')}${btn('data-cv="docs"', 'fa-solid fa-file-circle-plus', 'Add documents')}${btn('data-cv="pdf"', 'fa-solid fa-file-pdf', 'Profile PDF')}</div></div>
+            <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">${kpi(late, 'Returns overdue', late ? 'is-bad' : 'is-ok', 'filings')}${kpi(x.pendVat.length + x.pendCt.length, 'Returns to file', x.pendVat.length + x.pendCt.length ? 'is-warn' : 'is-ok', 'filings')}${kpi(Money.fmt(x.balance), x.balance < 0 ? 'Balance (in credit)' : 'Balance (AED)', x.balance > 0 ? 'is-warn' : 'is-ok', 'payments')}${kpi(x.expired.length, 'Documents expired', x.expired.length ? 'is-bad' : 'is-ok', 'documents')}${kpi(x.soon.length, 'Expiring soon', x.soon.length ? 'is-warn' : 'is-ok', 'documents')}${kpi(x.openTasks.length, 'Open requests', 'is-info', 'requests')}</div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm"><div class="ts-cv-tabs" role="tablist">${ClientView.SECTIONS.map(([k, l, i]) => `<button type="button" role="tab" aria-selected="${ClientView.sec === k}" class="${ClientView.sec === k ? 'is-on' : ''}" data-cv-sec="${k}"><i class="fa-solid ${i}"></i> ${l.replace('&', '&amp;')}</button>`).join('')}</div><div class="mt-4">${ClientView.section(c, x)}</div></div>`;
+    },
+    /** Printable profile. Logins are left out on purpose. */
+    pdf() {
+        const c = ClientView.client(); if (!c) return;
+        if (!UI.needLib(window.jspdf && window.jspdf.jsPDF, 'The PDF library')) return;
+        const x = ClientView.data(c), doc = new window.jspdf.jsPDF(), w = doc.internal.pageSize.getWidth();
+        if (typeof doc.autoTable !== 'function') return UI.needLib(false, 'The PDF table library');
+        doc.setFillColor(5, 150, 105); doc.rect(0, 0, w, 24, 'F');
+        doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text('Client Profile', 14, 11);
+        doc.setFontSize(11); doc.text(doc.splitTextToSize(c.name, 120)[0], 14, 18); doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(`As at ${x.today}`, w - 14, 11, { align: 'right' });
+        let y = 30; doc.setTextColor(15, 23, 42);
+        const add = (title, head, body, cols) => {
+            if (!body.length) return;
+            if (y > 260) { doc.addPage(); y = 18; }
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(15, 23, 42); doc.text(title, 14, y);
+            doc.autoTable({ ...(head ? { head: [head] } : {}), body, startY: y + 3, theme: 'grid', styles: { fontSize: 8 }, headStyles: { fillColor: [5, 150, 105] }, columnStyles: cols || {} });
+            y = doc.lastAutoTable.finalY + 10;
+        };
+        add('Details', null, [['Status', c.disabled ? `Inactive ${c.inactiveDate || ''}` : 'Active', 'Emirate', c.emirate || '-'], ['TRN', c.trn || '-', 'TIN', c.tin || '-'], ['VAT', Filing.vatLabel(c), 'Corporate Tax', c.ctEligible === 'Yes' ? `Yes, year end ${c.ctYearEnd}` : 'No'], ['Mobile', c.mobile || '-', 'Email', c.email || '-'], ['Balance', Money.aed(x.balance), 'Returns to file', String(x.pendVat.length + x.pendCt.length)]], { 0: { fontStyle: 'bold' }, 2: { fontStyle: 'bold' } });
+        add('Needs attention', ['Item', 'Detail'], ClientView.attention(c, x).map(a => [a.text, a.sub]));
+        add('Filings', ['Tax', 'Period', 'Due', 'Status', 'Filed on', 'By', 'Reference'], x.filings.map(f => [f.type, f.label, f.due, Filing.STATE[f.state][0], (f.rec && f.rec.date) || '', f.rec ? (f.rec.by === 'client' ? 'Client' : 'Us') : '', (f.rec && f.rec.ref) || '']));
+        add('Settlement reports', ['Saved', 'Period', 'Net VAT', 'Total due', 'VAT'], x.reports.map(r => [(r.savedAt || '').slice(0, 10), Dates.periodLabel(r.from, r.to), Money.fmt(r.netVatWhole), Money.aed(r.totalAmountDue), Money.num(r.netVatWhole) < 0 ? 'Credit' : !Money.num(r.netVatWhole) ? '-' : r.clientPaidVatId ? 'Paid by client' : r.vatPaidToFta ? 'Paid' : 'Not paid']));
+        add('Account', ['Date', 'Description', 'Billed', 'Received', 'Balance'], x.statement.map(r => [r.date || '-', r.desc, r.debit ? Money.fmt(r.debit) : '', r.credit ? Money.fmt(r.credit) : '', Money.fmt(r.balance)]), { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } });
+        add('Documents', ['Document', 'Holder', 'Number', 'Expiry', 'Status'], x.docs.map(k => [k.docType, k.holder || '', k.number || '', k.expiry || '-', { expired: 'Expired', soon: 'Expiring soon', ok: 'Valid', none: 'No expiry' }[DocExpiry.state(k)]]));
+        add('Service requests', ['Received', 'Service', 'Due', 'Status'], x.tasks.map(t => [(t.createdAt || '').slice(0, 10), t.service, t.due || '-', t.status]));
+        Pdf.finish(doc, `${c.name}_Client_Profile_${x.today}`);
+    }
+};
+document.addEventListener('click', e => {
+    const s = e.target.closest('[data-cv-sec]'); if (s) { ClientView.sec = s.dataset.cvSec; return ClientView.render(); }
+    const b = e.target.closest('[data-cv]'); if (!b) return;
+    const c = ClientView.client(); if (!c) return;
+    ({ docs: () => DocBatch.open(c.name), login: () => Logins.edit(null, c.name), task: () => Tasks.edit(null, { clientName: c.name }), pdf: () => ClientView.pdf(), sendall: () => SendDesk.logins(window.clientLogins.filter(l => l.clientName === c.name).map(l => l.id)) })[b.dataset.cv]();
+});
+document.addEventListener('change', e => {
+    if (e.target.id !== 'cvPick') return;
+    const c = State.client(e.target.value.trim()); if (c) ClientView.open(c.id); else UI.toast('No client with that name.', { type: 'warn' });
+});
+
+
 /* ---------- 10z. Client desk: service requests, client documents with expiry alerts, portal logins ----------
    Records live in serviceTasks / clientDocuments / clientLogins (synced like everything else).
    Document files are stored separately (this browser + the cloud workspace when signed in), not inside the main data.
@@ -4518,7 +4810,8 @@ const DESK = {
     PORTALS: ['FTA EmaraTax', 'MOHRE', 'ICP / GDRFA', 'Dubai Economy (DET)', 'Abu Dhabi DED', 'Sharjah SEDD', 'Bank online', 'Dubai Trade / Customs', 'Email', 'Other'],
     open: s => !['Completed', 'Cancelled'].includes(s),
     opts: (list, cur) => list.map(x => `<option ${x === cur ? 'selected' : ''}>${esc(x)}</option>`).join(''),
-    clientOpts(cur, blank) { return (blank ? `<option value="">${esc(blank)}</option>` : '') + State.activeClients().map(c => `<option value="${esc(c.name)}" ${c.name === cur ? 'selected' : ''}>${esc(c.name)}</option>`).join(''); },
+    /** Active clients, plus the record's own client when inactive, so editing never moves a record to someone else. */
+    clientOpts(cur, blank) { return (blank ? `<option value="">${esc(blank)}</option>` : '') + [...State.activeClients(), ...window.clientsList.filter(c => c.disabled && c.name === cur)].map(c => `<option value="${esc(c.name)}" ${c.name === cur ? 'selected' : ''}>${esc(c.name)}</option>`).join(''); },
     remindDays: () => Number(window.workflowSettings.docRemindDays || 30)
 };
 
@@ -4538,7 +4831,8 @@ const DocExpiry = {
         return `<span class="ts-badge ts-badge-ok">Valid, ${n} days</span>`;
     },
     counts() {
-        const live = window.clientDocuments.filter(d => !d.archived);
+        const off = new Set(window.clientsList.filter(c => c.disabled).map(c => c.name));      // clients who left are not chased
+        const live = window.clientDocuments.filter(d => !d.archived && !off.has(d.clientName));
         return { expired: live.filter(d => DocExpiry.state(d) === 'expired').length, soon: live.filter(d => DocExpiry.state(d) === 'soon').length, total: live.length };
     },
     /** Sidebar badge, dashboard banner and (once a day) a toast and optional desktop notification. */
@@ -4761,6 +5055,7 @@ function renderTasks() {
         <td class="p-3 text-center whitespace-nowrap">${t.prospect ? `<button type="button" data-desk="task-convert" data-id="${esc(t.id)}" class="ts-chip-btn" title="Create a client from this customer"><i class="fa-solid fa-user-plus"></i> Make client</button>` : ''}
             ${deskBtn('task-wa', t.id, 'fa-brands fa-whatsapp', 'WhatsApp update')}${deskBtn('task-edit', t.id, 'fa-solid fa-pen', 'Edit')}${deskBtn('task-delete', t.id, 'fa-solid fa-trash', 'Delete')}</td></tr>`;
     }, 7, st === 'open' ? 'No open requests. Add one with New Request.' : 'No requests match.');
+    ClientView.refresh();
 }
 
 /* ---- Documents ---- */
@@ -4820,8 +5115,7 @@ const Docs = {
 function renderDocuments() {
     const body = $('docsBody'); if (!body) return;
     const cl = val('docFilterClient'), st = val('docFilterState'), q = (val('docSearch') || '').toLowerCase();
-    const sel = $('docFilterClient'); if (sel && sel.options.length <= 1) sel.insertAdjacentHTML('beforeend', DESK.clientOpts(''));
-    const sel2 = $('loginFilterClient'); if (sel2 && sel2.options.length <= 1) sel2.insertAdjacentHTML('beforeend', DESK.clientOpts(''));
+    ['docFilterClient', 'loginFilterClient'].forEach(id => { const s = $(id); if (!s) return; const cur = s.value; s.innerHTML = '<option value="">All clients</option>' + [...window.clientsList].sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join(''); s.value = window.clientsList.some(c => c.name === cur) ? cur : ''; });
     let rows = window.clientDocuments.slice();
     if (cl) rows = rows.filter(d => d.clientName === cl);
     if (st) rows = rows.filter(d => st === 'alert' ? ['expired', 'soon'].includes(DocExpiry.state(d)) : DocExpiry.state(d) === st);
@@ -4837,7 +5131,7 @@ function renderDocuments() {
         <td class="p-3 font-mono">${esc(d.issue ? Dates.display(d.issue) : '-')}</td>
         <td class="p-3 font-mono">${esc(d.expiry ? Dates.display(d.expiry) : '-')}</td>
         <td class="p-3">${DocExpiry.badge(d)}${d.lastReminded ? `<div class="text-[10px] text-slate-500 mt-0.5">Reminded ${esc(Dates.display(d.lastReminded))}</div>` : ''}</td>
-        <td class="p-3 text-center whitespace-nowrap">${d.fileId ? deskBtn('doc-view', d.id, 'fa-solid fa-eye', 'View file ' + (d.fileName || '')) : '<span class="text-[10px] text-slate-400 mr-1">No file</span>'}${deskBtn('doc-wa', d.id, 'fa-brands fa-whatsapp', 'Send renewal reminder')}${deskBtn('doc-edit', d.id, 'fa-solid fa-pen', 'Edit')}${deskBtn('doc-delete', d.id, 'fa-solid fa-trash', 'Delete')}</td></tr>`, 7, 'No documents yet. Add trade licenses, Emirates IDs, passports and certificates with Add Document.');
+        <td class="p-3 text-center whitespace-nowrap">${docActions(d)}</td></tr>`, 7, 'No documents yet. Add trade licenses, Emirates IDs, passports and certificates with Add Document.');
     renderLogins();
 }
 
@@ -4885,8 +5179,7 @@ const Logins = {
         const l = window.clientLogins.find(x => x.id === id); if (!l || !l.secret) return;
         if (!await LoginVault.unlock()) return;
         let pass; try { pass = await LoginVault.dec(l.secret); } catch (e) { return UI.toast('This password was saved with a different master passphrase.', { type: 'error' }); }
-        const cell = document.querySelector(`[data-secret="${CSS.escape(id)}"]`);
-        if (cell) { cell.textContent = pass; cell.classList.add('ts-revealed'); setTimeout(() => { if (cell.isConnected) { cell.textContent = '••••••••'; cell.classList.remove('ts-revealed'); } }, 20000); }
+        document.querySelectorAll(`[data-secret="${CSS.escape(id)}"]`).forEach(cell => { if (!cell.closest('.tab-content.active')) return; cell.textContent = pass; cell.classList.add('ts-revealed'); setTimeout(() => { if (cell.isConnected) { cell.textContent = '••••••••'; cell.classList.remove('ts-revealed'); } }, 20000); });
         Audit.log('Viewed client password', l.portal, l.clientName); Local.save();
     },
     async copy(id) {
@@ -4919,8 +5212,11 @@ function renderLogins() {
         <td class="p-3 font-mono">${esc(l.kind === 'uaepass' ? l.uaePass : l.username)}${l.kind === 'uaepass' && l.uaePassHolder ? `<div class="text-[10px] text-slate-500 font-sans">${esc(l.uaePassHolder)}</div>` : ''}</td>
         <td class="p-3 font-mono">${l.kind === 'uaepass' ? '<span class="text-slate-400">Approve on phone</span>' : l.secret ? `<span data-secret="${esc(l.id)}">••••••••</span>` : '<span class="text-slate-400">Not saved</span>'}</td>
         <td class="p-3 text-[11px] text-slate-500 max-w-xs truncate" title="${esc(l.notes || '')}">${esc(l.notes || '')}</td>
-        <td class="p-3 text-center whitespace-nowrap">${l.secret ? deskBtn('login-show', l.id, 'fa-solid fa-eye', 'Show password') : ''}${deskBtn('login-copy', l.id, 'fa-solid fa-copy', l.kind === 'uaepass' ? 'Copy UAE Pass number' : 'Copy password')}${deskBtn('login-edit', l.id, 'fa-solid fa-pen', 'Edit')}${deskBtn('login-delete', l.id, 'fa-solid fa-trash', 'Delete')}</td></tr>`, 7, 'No logins saved. Add FTA, MOHRE or other portal logins with Add Login.');
+        <td class="p-3 text-center whitespace-nowrap">${loginActions(l)}</td></tr>`, 7, 'No logins saved. Add FTA, MOHRE or other portal logins with Add Login.');
+    ClientView.refresh();
 }
+const docActions = d => (d.fileId ? deskBtn('doc-view', d.id, 'fa-solid fa-eye', 'View file ' + (d.fileName || '')) : '<span class="text-[10px] text-slate-400 mr-1">No file</span>') + deskBtn('doc-wa', d.id, 'fa-brands fa-whatsapp', 'Send renewal reminder') + deskBtn('doc-edit', d.id, 'fa-solid fa-pen', 'Edit') + deskBtn('doc-delete', d.id, 'fa-solid fa-trash', 'Delete');
+const loginActions = l => (l.secret ? deskBtn('login-show', l.id, 'fa-solid fa-eye', 'Show password') : '') + deskBtn('login-send', l.id, 'fa-solid fa-paper-plane', 'Send by WhatsApp or email') + deskBtn('login-copy', l.id, 'fa-solid fa-copy', l.kind === 'uaepass' ? 'Copy UAE Pass number' : 'Copy password') + deskBtn('login-edit', l.id, 'fa-solid fa-pen', 'Edit') + deskBtn('login-delete', l.id, 'fa-solid fa-trash', 'Delete');
 const deskBtn = (act, id, icon, title) => `<button type="button" data-desk="${act}" data-id="${esc(id)}" class="ts-icon-btn" title="${esc(title)}" aria-label="${esc(title)}"><i class="${icon}"></i></button>`;
 
 document.addEventListener('click', e => {
@@ -4928,7 +5224,7 @@ document.addEventListener('click', e => {
     const id = b.dataset.id, a = b.dataset.desk;
     ({ 'task-edit': () => Tasks.edit(id), 'task-delete': () => Tasks.remove(id), 'task-convert': () => Tasks.convert(id), 'task-wa': () => Tasks.whatsapp(id),
         'doc-edit': () => Docs.edit(id), 'doc-delete': () => Docs.remove(id), 'doc-view': () => DocFiles.view(id), 'doc-wa': () => Docs.whatsapp(id),
-        'login-edit': () => Logins.edit(id), 'login-delete': () => Logins.remove(id), 'login-show': () => Logins.reveal(id), 'login-copy': () => Logins.copy(id) }[a] || (() => {}))();
+        'login-edit': () => Logins.edit(id), 'login-delete': () => Logins.remove(id), 'login-show': () => Logins.reveal(id), 'login-copy': () => Logins.copy(id), 'login-send': () => SendDesk.logins([id]) }[a] || (() => {}))();
 });
 document.addEventListener('change', e => {
     const s = e.target.closest('[data-desk-status]'); if (s) return Tasks.setStatus(s.dataset.deskStatus, s.value);
@@ -5431,7 +5727,7 @@ const Merge = {
             const sigs = new Map(); cur[key].forEach(r => { const s = Merge.sig(r, nameKey); sigs.set(s, (sigs.get(s) || 0) + 1); });
             add(key, cur[key], r => { if (have.has(r.id)) return true; const s = Merge.sig(r, nameKey), n = sigs.get(s) || 0; if (n > 0) { sigs.set(s, n - 1); return true; } return false; });
         });
-        ['settlements', 'feeInvoices', 'recurring', 'auditLog'].forEach(key => { const have = ids(cur[key] || []); cur[key] = cur[key] || []; add(key, cur[key], r => have.has(r.id)); });
+        ['settlements', 'feeInvoices', 'recurring', 'auditLog', 'tasks', 'documents', 'logins'].forEach(key => { const have = ids(cur[key] || []); cur[key] = cur[key] || []; add(key, cur[key], r => have.has(r.id)); });
         const ledgerHave = ids(cur.ledger);
         add('ledger', cur.ledger, r => ledgerHave.has(r.id) || cur.ledger.some(p => p.clientName === r.clientName && p.date === r.date && Money.cents(p.amount) === Money.cents(r.amount) && p.method === r.method));
         add('customers', cur.customers, r => cur.customers.some(c => c.clientName === r.clientName && c.name.toLowerCase() === String(r.name).toLowerCase()));
@@ -6401,7 +6697,7 @@ const ClientPicker = {
         const list = $('clientPickerList'), inp = $('clientPickerInput'); if (!list) return;
         const s = String(q || '').toLowerCase().trim(), rec = ClientPicker.recent(), act = State.activeClients();
         let items = s && s !== String(window.activeClient || '').toLowerCase()
-            ? act.filter(c => c.name.toLowerCase().includes(s) || (c.trn || '').includes(s)).sort((a, b) => (a.name.toLowerCase().indexOf(s) - b.name.toLowerCase().indexOf(s)) || a.name.localeCompare(b.name))
+            ? act.filter(c => c.name.toLowerCase().includes(s) || (c.trn || '').includes(s) || (c.tin || '').includes(s)).sort((a, b) => (a.name.toLowerCase().indexOf(s) - b.name.toLowerCase().indexOf(s)) || a.name.localeCompare(b.name))
             : [...rec.map(n => act.find(c => c.name === n)).filter(Boolean), ...act.filter(c => !rec.includes(c.name)).sort((a, b) => a.name.localeCompare(b.name))];
         ClientPicker.items = items.slice(0, 60); ClientPicker.idx = 0;
         list.innerHTML = ClientPicker.items.length ? ClientPicker.items.map((c, i) => `<button type="button" role="option" class="ts-picker-item ${i === 0 ? 'is-hi' : ''} ${c.name === window.activeClient ? 'is-current' : ''}" data-pick="${esc(c.name)}"><span>${esc(c.name)}</span><small>${esc([c.trn, !s && rec.includes(c.name) ? 'recent' : ''].filter(Boolean).join(' · '))}</small></button>`).join('') + (items.length > 60 ? `<div class="ts-picker-more">${items.length - 60} more, keep typing</div>` : '')
@@ -6444,13 +6740,13 @@ function renderClientsTable() {
         else if (!showAll && status !== 'all' && (status === 'inactive' ? !c.disabled : c.disabled)) return false;
         if (vatF && (c.vatReg || 'registered') !== vatF) return false;
         if (em && c.emirate !== em) return false;
-        return !q || [c.name, c.trn, c.mobile].join(' ').toLowerCase().includes(q);
+        return !q || [c.name, c.trn, c.tin, c.mobile, c.email].join(' ').toLowerCase().includes(q);
     }).sort((a, b) => (a.disabled - b.disabled) || a.name.localeCompare(b.name));
     setText('clientCount', `${rows.length} of ${window.clientsList.length} clients`);
-    UI.paged('clients', tbody, rows, c => `<tr class="${c.disabled ? 'opacity-60' : ''}"><td class="p-3"><div class="font-bold">${esc(c.name)}${c.disabled ? `<span class="ts-badge ts-badge-muted ml-1" title="${esc([c.inactiveDate, c.inactiveReason].filter(Boolean).join(': '))}">Inactive${c.inactiveDate ? ' since ' + esc(c.inactiveDate) : ''}</span>` : ''}${c.id && window.activeClient === c.name ? '<span class="ts-badge ts-badge-ok ml-1">Selected</span>' : ''}</div><div class="text-[10px] text-slate-400 font-mono">TRN: ${esc(c.trn || '-')}</div></td>
+    UI.paged('clients', tbody, rows, c => `<tr class="${c.disabled ? 'opacity-60' : ''}"><td class="p-3"><div class="font-bold">${esc(c.name)}${c.disabled ? `<span class="ts-badge ts-badge-muted ml-1" title="${esc([c.inactiveDate, c.inactiveReason].filter(Boolean).join(': '))}">Inactive${c.inactiveDate ? ' since ' + esc(c.inactiveDate) : ''}</span>` : ''}${c.id && window.activeClient === c.name ? '<span class="ts-badge ts-badge-ok ml-1">Selected</span>' : ''}</div><div class="text-[10px] text-slate-400 font-mono">TRN: ${esc(c.trn || '-')}${c.tin ? `<br>TIN: ${esc(c.tin)}` : ''}</div></td>
         <td class="p-3">${esc(c.emirate)}</td><td class="p-3 font-semibold">${Filing.hasVat(c) ? `${esc(c.vatFreq)} <span class="text-[10px] text-slate-400 font-mono block">${c.vatFreq === 'Monthly' ? '(Every month)' : '(' + esc((c.periods || []).join(', ')) + ')'}</span>` : ''}<span class="ts-badge ${c.vatReg === 'deregistered' ? 'ts-badge-warn' : Filing.hasVat(c) ? 'ts-badge-info' : 'ts-badge-muted'}">${esc(Filing.vatLabel(c))}</span></td>
         <td class="p-3"><span class="ts-badge ${c.ctEligible === 'Yes' ? 'ts-badge-ok' : 'ts-badge-muted'}">${esc(c.ctEligible)}</span></td><td class="p-3 font-mono">${esc(c.mobile || '-')}</td>
-        <td class="p-3 text-center whitespace-nowrap">${c.disabled ? '' : actionBtn('select-client', c.id, 'arrow-right-to-bracket', 'Work on this client', 'emerald')}${actionBtn('client-notes', c.id, 'note-sticky', `Notes (${(c.notes || []).length})`, 'amber')}${actionBtn('edit-client', c.id, 'pen', 'Edit', 'sky')}${c.disabled ? actionBtn('reactivate-client', c.id, 'power-off', 'Activate client', 'emerald') : actionBtn('deactivate-client', c.id, 'power-off', 'Deactivate client', 'amber')}${actionBtn('delete-client', c.id, 'trash', 'Delete', 'rose')}</td></tr>`, 6, q || card || vatF || em ? 'No clients match these filters.' : 'No clients yet. Add your first client.');
+        <td class="p-3 text-center whitespace-nowrap">${actionBtn('view-client', c.id, 'address-card', 'View client profile and history', 'sky')}${actionBtn('send-details', c.id, 'paper-plane', 'Send TIN / TRN by WhatsApp or email', 'emerald')}${c.disabled ? '' : actionBtn('select-client', c.id, 'arrow-right-to-bracket', 'Work on this client', 'emerald')}${actionBtn('client-notes', c.id, 'note-sticky', `Notes (${(c.notes || []).length})`, 'amber')}${actionBtn('edit-client', c.id, 'pen', 'Edit', 'sky')}${c.disabled ? actionBtn('reactivate-client', c.id, 'power-off', 'Activate client', 'emerald') : actionBtn('deactivate-client', c.id, 'power-off', 'Deactivate client', 'amber')}${actionBtn('delete-client', c.id, 'trash', 'Delete', 'rose')}</td></tr>`, 6, q || card || vatF || em ? 'No clients match these filters.' : 'No clients yet. Add your first client.');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-client-card]'); if (b) ClientFilter.pick(b.dataset.clientCard); });
 
@@ -6466,6 +6762,7 @@ function openClientModal(id = null) {
         setVal('modalClientCtEligible', c.ctEligible); setVal('modalClientMobile', c.mobile);
         setVal('modalClientTrackFrom', (c.filingStart || {}).VAT || ''); setVal('modalClientCtYearEnd', c.ctYearEnd || 'December');
         setVal('modalFeePerFiling', (c.fees || {}).perFiling || ''); setVal('modalFeeRetainer', (c.fees || {}).retainer || ''); setVal('modalFeeBank', (c.fees || {}).bankCharge || '');
+        setVal('modalClientTin', c.tin || ''); setVal('modalClientEmail', c.email || '');
         setVal('modalClientVatReg', c.vatReg || 'registered'); setVal('modalClientDeregDate', c.vatDeregDate || ''); setVal('modalClientStatus', c.disabled ? 'inactive' : 'active');
     } else { setVal('modalClientVatFreq', 'Quarterly'); setVal('modalClientCtYearEnd', 'December'); setVal('modalClientVatReg', 'registered'); setVal('modalClientDeregDate', ''); setVal('modalClientStatus', 'active'); }
     ClientForm.toggle();
@@ -6488,6 +6785,9 @@ function saveClientRecord(e) {
     const clash = window.clientsList.find(c => c.id !== id && c.name.toLowerCase() === name.toLowerCase());
     if (clash) return UI.fieldError('modalClientName', `A client named "${clash.name}" already exists${clash.disabled ? ' (inactive)' : ''}. Records are linked by name, so names must be unique.`);
     if (trn && !/^\d{15}$/.test(trn)) UI.toast('Note: a UAE TRN has 15 digits. Saved as typed.', { type: 'warn' });
+    const tin = val('modalClientTin').trim(), email = val('modalClientEmail').trim();
+    if (tin && !/^\d{10}$/.test(tin)) UI.toast('Note: a UAE TIN normally has 10 digits. Saved as typed.', { type: 'warn' });
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) return UI.fieldError('modalClientEmail', 'This email address does not look right.');
     const periods = [1, 2, 3, 4].map(n => val(`modalPeriod${n}`)).filter(Boolean);
     const vatReg = val('modalClientVatReg') || 'registered', deregDate = vatReg === 'deregistered' ? val('modalClientDeregDate') : '';
     if (vatReg === 'deregistered' && !deregDate) return UI.fieldError('modalClientDeregDate', 'Enter the date the VAT deregistration took effect.');
@@ -6495,7 +6795,7 @@ function saveClientRecord(e) {
     if (wantInactive && State.activeClients().filter(c => c.id !== id).length < 1) return UI.fieldError('modalClientStatus', 'At least one client must stay active.');
     const fields = { name, trn, emirate: val('modalClientEmirate'), vatFreq: val('modalClientVatFreq'), periods: periods.length ? periods : ['March', 'June', 'September', 'December'], ctEligible: val('modalClientCtEligible'), mobile: val('modalClientMobile').trim(), ctYearEnd: val('modalClientCtYearEnd') || 'December',
         fees: { perFiling: Math.max(0, Money.num(val('modalFeePerFiling'))), retainer: Math.max(0, Money.num(val('modalFeeRetainer'))), bankCharge: Math.max(0, Money.num(val('modalFeeBank'))) },
-        vatReg, vatDeregDate: deregDate, disabled: wantInactive };
+        tin, email, vatReg, vatDeregDate: deregDate, disabled: wantInactive };
     let existing = window.clientsList.find(c => c.id === id), target = existing;
     if (wantInactive && !(existing && existing.disabled)) { fields.inactiveDate = Dates.today(); fields.inactiveReason = (existing && existing.inactiveReason) || 'Set in client form'; }
     if (!wantInactive) { fields.inactiveDate = ''; fields.inactiveReason = ''; }
@@ -6560,10 +6860,10 @@ const Clients = {
 };
 async function confirmDeleteClient(id) {
     const c = window.clientsList.find(x => x.id === id); if (!c) return;
-    const linked = [window.allInvoices, window.allSalesInvoices, window.savedSettlements || [], window.paymentLedger, window.feeInvoices].some(list => list.some(r => r.clientName === c.name));
+    const linked = [window.allInvoices, window.allSalesInvoices, window.savedSettlements || [], window.paymentLedger, window.feeInvoices, window.clientDocuments, window.clientLogins, window.serviceTasks].some(list => list.some(r => r.clientName === c.name));
     if (State.activeClients().length <= 1) return UI.toast('You must keep at least one active client.', { type: 'error' });
     if (linked) {
-        if (!await UI.confirm({ title: 'Client has records', message: `"${c.name}" has linked invoices or reports, so it cannot be permanently deleted. Deactivate it instead? It can be reactivated at any time.`, confirmText: 'Deactivate' })) return;
+        if (!await UI.confirm({ title: 'Client has records', message: `"${c.name}" has linked records (invoices, reports, documents, logins or requests), so it cannot be permanently deleted. Deactivate it instead? It can be reactivated at any time.`, confirmText: 'Deactivate' })) return;
         c.disabled = true;
     } else {
         if (!await UI.confirm({ title: 'Delete client', message: `Permanently delete "${c.name}"?`, confirmText: 'Delete', danger: true })) return;
@@ -7092,7 +7392,7 @@ async function changeCredentials(e) {
 }
 
 /* ---------- 13. App shell ---------- */
-const RENDERERS = { filingcal: () => Filing.render(), savedreports: () => renderSavedReports(), tasks: () => { const s = $('taskFilterService'); if (s && s.options.length <= 1) s.insertAdjacentHTML('beforeend', DESK.opts(DESK.SERVICES)); renderTasks(); }, documents: () => { setVal('docRemindDays', DESK.remindDays()); renderDocuments(); }, dashboard: renderDashboard, capture: renderPurchaseTable, sales: renderSalesTable, reports: renderVatReports, nonvatreports: renderNonVatReports, salesreports: renderSalesReports, vatsettlement: renderVatSettlementReport, form201: renderForm201, compliance: renderComplianceTable, receivables: renderReceivablesTable, billing: renderBilling, corptax: renderCorpTax, help: renderTutorial, clients: renderClientsTable, suppliers: () => { renderSuppliersTable(); renderCustomers(); }, settings: () => { Health.render(); renderRestorePoints(); MoreSettings.render(); } };
+const RENDERERS = { clientview: () => ClientView.render(), filingcal: () => Filing.render(), savedreports: () => renderSavedReports(), tasks: () => { const s = $('taskFilterService'); if (s && s.options.length <= 1) s.insertAdjacentHTML('beforeend', DESK.opts(DESK.SERVICES)); renderTasks(); }, documents: () => { setVal('docRemindDays', DESK.remindDays()); renderDocuments(); }, dashboard: renderDashboard, capture: renderPurchaseTable, sales: renderSalesTable, reports: renderVatReports, nonvatreports: renderNonVatReports, salesreports: renderSalesReports, vatsettlement: renderVatSettlementReport, form201: renderForm201, compliance: renderComplianceTable, receivables: renderReceivablesTable, billing: renderBilling, corptax: renderCorpTax, help: renderTutorial, clients: renderClientsTable, suppliers: () => { renderSuppliersTable(); renderCustomers(); }, settings: () => { Health.render(); renderRestorePoints(); MoreSettings.render(); } };
 const VALID_TABS = Object.keys(RENDERERS);
 function activeTab() { const el = document.querySelector('.tab-content.active'); return el ? el.id.replace('tab-', '') : 'dashboard'; }
 function switchTab(tabId) {
@@ -7139,6 +7439,7 @@ const App = {
             'edit-client': id => openClientModal(id), 'delete-client': confirmDeleteClient,
             'reactivate-client': id => Clients.setActive(id, true), 'deactivate-client': id => Clients.setActive(id, false),
             'select-client': id => { const c = window.clientsList.find(x => x.id === id); if (c && !c.disabled) { switchActiveClient(c.name); switchTab('dashboard'); UI.toast(`Now working on ${c.name}.`); } },
+            'view-client': id => ClientView.open(id), 'send-details': id => SendDesk.details(id),
             'filing-quick-client': id => Filing.quick(id, 'client'),
             'edit-supplier': id => openSupplierModal(id), 'delete-supplier': confirmDeleteSupplier,
             'reactivate-supplier': id => { const s = window.suppliersDirectory.find(x => x.id === id); if (s) { s.disabled = false; commit(); renderSuppliersTable(); UI.toast(`${s.name} reactivated.`); } },
@@ -7318,7 +7619,7 @@ Object.assign(window, {
     clearAllPurchases: () => clearDataset('purchases'), clearAllSales: () => clearDataset('sales'), clearAllClients: () => clearDataset('clients'), clearAllSuppliers: () => clearDataset('suppliers'),
     downloadManualBackup, restoreJsonBackup, restoreManualBackup, gdSaveClientId, gdToggleAuto, gdSaveBackup, gdRestoreBackup, saveCloudConfig: () => CloudSettings.save(),
     renderSavedReports, clearSavedReportFilters, savedReportsExcel,
-    renderTasks, renderDocuments, renderLogins, newTask: () => Tasks.edit(null), newDocument: () => Docs.edit(null), newLogin: () => Logins.edit(null),
+    renderTasks, renderDocuments, renderLogins, newTask: () => Tasks.edit(null), newDocument: () => DocBatch.open(), newLogin: () => Logins.edit(null),
     enableDocAlerts: () => DocExpiry.enableDesktop(), lockLogins: () => { LoginVault.lock(); renderLogins(); UI.toast('Logins locked.', { type: 'info' }); },
     saveDocRemindDays: () => { const n = Math.max(1, Math.min(365, Number(val('docRemindDays')) || 30)); window.workflowSettings.docRemindDays = n; commit(); renderDocuments(); DocExpiry.notify(); },
     doLogin, doLogout, changeCredentials, forgotLogin, cloudSignOut: () => CloudSettings.signOut(),
@@ -7331,7 +7632,7 @@ Object.assign(window, {
     downloadEncryptedBackup, resetImportMappings: () => { window.workflowSettings.importMappings = {}; commit(); MoreSettings.render(); UI.toast('Saved column layouts cleared.'); },
     renderAudit: debounce(() => AuditView.render(), 120), exportAudit: () => AuditView.exportExcel(), syncSheets: () => Sheets.push(false), toggleSheetsAuto: () => { lsSet(Sheets.AUTO, $('sheetsAuto').checked ? '1' : '0'); },
     openSearch: () => Search.open(), showShortcuts: () => Shortcuts.help(), openTutorial: () => Tutorial.open(0), openReturnFile: () => ReturnFile.open(),
-    TaxSnap: { version: APP_VERSION, Money, Dates, Tax, Excel, State, Sync, Meta, Local, RestorePoints, Phone, Compliance, Filing, Health, Auth, CloudAuth, FirebaseAdapter, Clients, ClientPicker, Tasks, Docs, Logins, LoginVault, DocExpiry, DocFiles, Carry, App, UI, Billing, FeeInvoices, BankImport, Merge, Vault, OCR, CorpTax, Locks, Audit, Bulk, Recurring, Messages, Search, VAT_CATS, Tutorial, TUTORIAL, ReturnFile }
+    TaxSnap: { version: APP_VERSION, Money, Dates, Tax, Excel, State, Sync, Meta, Local, RestorePoints, Phone, Compliance, Filing, Health, Auth, CloudAuth, FirebaseAdapter, Clients, ClientPicker, ClientView, SendDesk, DocBatch, Merge, Tasks, Docs, Logins, LoginVault, DocExpiry, DocFiles, Carry, App, UI, Billing, FeeInvoices, BankImport, Merge, Vault, OCR, CorpTax, Locks, Audit, Bulk, Recurring, Messages, Search, VAT_CATS, Tutorial, TUTORIAL, ReturnFile }
 });
 
 /* ---------- Boot ---------- */
