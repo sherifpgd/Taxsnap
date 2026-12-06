@@ -2800,7 +2800,7 @@ const Sync = {
         if (Sync.inflight) { await Sync.inflight.catch(() => {}); if (!Meta.data.dirty) return; }
         const rev = Meta.data.rev;
         const payload = { ...State.toObject(), rev, writerId: SESSION_ID, updatedAt: new Date().toISOString(), appVersion: APP_VERSION };
-        Sync.inflight = Sync.adapter.write(payload);
+        Sync.inflight = Sync.adapter.write(payload, Meta.data.baseRev);
         try {
             await Sync.inflight;
             Sync.lastError = '';
@@ -2811,6 +2811,12 @@ const Sync = {
             if (Meta.data.dirty) Sync.schedule(0);
         } catch (err) {
             console.error('Cloud save failed:', err);
+            if (err && err.code === 'ts-conflict') {             // another device saved first: ask, never overwrite
+                Sync.lastError = err.message;
+                const r = Sync.lastRemote;
+                if (r && (Number(r.rev) || 0) !== Meta.data.baseRev) Sync.resolveConflict(r, Number(r.rev) || 0);
+                return;                                          // the listener brings the newer version and asks
+            }
             const first = !Sync.lastError;
             Sync.lastError = err && err.message ? err.message : 'write failed';
             if (first) UI.toast('Cloud save failed. Your data is safe on this device and will sync when possible.', { type: 'warn', duration: 7000 });
@@ -2828,6 +2834,7 @@ const Sync = {
             Local.save(); Sync.flush(); Sync.status();
             return;
         }
+        Sync.lastRemote = remote;
         const rrev = Number(remote.rev) || 0;
         if (remote.writerId === SESSION_ID && rrev <= Meta.data.rev) { Sync.status(); return; }   // echo of our own write
         // First contact between this device's data and this cloud database: never replace local records silently.
@@ -2861,6 +2868,7 @@ const Sync = {
             buttons: [{ label: 'Keep cloud version', value: 'cloud' }, { label: 'Keep this device', value: 'local', variant: 'primary' }]
         });
         Sync.conflictOpen = false;
+        if (choice) Sync.lastError = '';
         if (choice === 'cloud') {
             await RestorePoints.create('Before sync: this device version');
             State.apply(remote);
@@ -2881,7 +2889,7 @@ const Sync = {
     /** Attach any adapter exposing subscribe(onData, onError) -> unsubscribe and write(payload) -> Promise. */
     connect(adapter) {
         Sync.disconnect();
-        Sync.adapter = adapter; Sync.ready = false; Sync.lastError = '';
+        Sync.adapter = adapter; Sync.ready = false; Sync.lastError = ''; Sync.lastRemote = null;
         Sync.status();
         Sync.unsubscribe = adapter.subscribe(
             data => Sync.onRemote(data).catch(err => console.error('Sync error', err)),
@@ -2954,23 +2962,28 @@ const FirebaseAdapter = {
                     catch (e) { onError(new Error('Cloud data could not be read')); }
                 }, onError);
             },
-            async write(payload) {
+            /** Writes only if the cloud is still at baseRev (a transaction), so a device that missed another device's save can never overwrite it. */
+            async write(payload, baseRev) {
                 const json = JSON.stringify(payload);
-                const batch = fs.writeBatch(db);
-                let used = [];
-                if (json.length <= FirebaseAdapter.CHUNK_CHARS * 2) {
-                    batch.set(mainRef, payload);
-                } else {
-                    const n = Math.ceil(json.length / FirebaseAdapter.CHUNK_CHARS);
-                    for (let i = 0; i < n; i++) {
-                        used.push('part_' + i);
-                        batch.set(fs.doc(col, 'part_' + i), { rev: payload.rev, i, data: json.slice(i * FirebaseAdapter.CHUNK_CHARS, (i + 1) * FirebaseAdapter.CHUNK_CHARS) });
+                const used = [];
+                await fs.runTransaction(db, async tx => {
+                    const cur = await tx.get(mainRef);
+                    const cloudRev = cur.exists() ? (Number(cur.data().rev) || 0) : null;
+                    if (cloudRev !== null && cloudRev !== baseRev) { const e = new Error('The cloud was changed on another device'); e.code = 'ts-conflict'; throw e; }
+                    used.length = 0;
+                    if (json.length <= FirebaseAdapter.CHUNK_CHARS * 2) {
+                        tx.set(mainRef, payload);
+                    } else {
+                        const n = Math.ceil(json.length / FirebaseAdapter.CHUNK_CHARS);
+                        for (let i = 0; i < n; i++) {
+                            used.push('part_' + i);
+                            tx.set(fs.doc(col, 'part_' + i), { rev: payload.rev, i, data: json.slice(i * FirebaseAdapter.CHUNK_CHARS, (i + 1) * FirebaseAdapter.CHUNK_CHARS) });
+                        }
+                        tx.set(mainRef, { chunked: true, parts: n, rev: payload.rev, writerId: payload.writerId, updatedAt: payload.updatedAt });
                     }
-                    batch.set(mainRef, { chunked: true, parts: n, rev: payload.rev, writerId: payload.writerId, updatedAt: payload.updatedAt });
-                }
-                knownParts.filter(k => !used.includes(k)).forEach(k => batch.delete(fs.doc(col, k)));
-                await batch.commit();
-                knownParts = used;
+                    knownParts.filter(k => !used.includes(k)).forEach(k => tx.delete(fs.doc(col, k)));
+                });
+                knownParts = used.slice();
             }
         };
     },
@@ -3529,7 +3542,9 @@ const Excel = {
         const name = rawName || (kind === 'sale' ? 'Cash' : '');
         if (!name) return { error: 'Supplier name is missing' };
         for (const f of ['before', 'vat', 'after']) { const raw = Excel.pick(r, f); if (raw !== '' && Money.parse(raw) === null) return { error: `"${raw}" is not a valid amount` }; }
-        const b0 = Money.parse(Excel.pick(r, 'before')), v0 = Money.parse(Excel.pick(r, 'vat')), a0 = Money.parse(Excel.pick(r, 'after'));
+        let b0 = Money.parse(Excel.pick(r, 'before')), v0 = Money.parse(Excel.pick(r, 'vat')), a0 = Money.parse(Excel.pick(r, 'after'));
+        // Credit note: a negative total or before-tax amount makes the whole row negative, so an unsigned VAT column reduces VAT instead of adding to it.
+        if ((a0 !== null && a0 < 0) || (b0 !== null && b0 < 0)) { const neg = x => x === null ? null : -Math.abs(x); b0 = neg(b0); v0 = neg(v0); a0 = neg(a0); }
         const rawCat = Excel.pick(r, 'category');
         let category = rawCat === '' ? null : Excel.category(rawCat);
         if (category === undefined) return { error: `VAT category "${rawCat}" was not understood` };
@@ -3920,7 +3935,7 @@ async function saveSettlementReport() {
     const fromSrc = src && Money.cents(rec.prevBal) === Money.cents(Carry.amount(src)) && Money.num(rec.prevBal) !== 0;
     rec.prevBalFrom = fromSrc ? src.id : '';
     rec.prevBalBilled = !!(fromSrc && src.vatPayer === 'me' && Money.num(rec.prevBal) > 0);
-    if (existing) { rec.feeInvoiceId = existing.feeInvoiceId; rec.vatPaidToFta = !!existing.vatPaidToFta; window.savedSettlements[window.savedSettlements.indexOf(existing)] = rec; } else window.savedSettlements.unshift(rec);
+    if (existing) { rec.feeInvoiceId = existing.feeInvoiceId; rec.vatPaidToFta = !!existing.vatPaidToFta; rec.clientPaidVatId = existing.clientPaidVatId || ''; window.savedSettlements[window.savedSettlements.indexOf(existing)] = rec; } else window.savedSettlements.unshift(rec);
     Audit.log(existing ? 'Updated settlement' : 'Saved settlement', `${Dates.periodLabel(range.from, range.to)} total due ${Money.aed(rec.totalAmountDue)}`);
     commit();
     cancelSettlementEdit(true);
@@ -4617,7 +4632,7 @@ const DocBatch = {
     row(file) {
         const el = document.createElement('div');
         el.className = 'ts-docrow'; el._file = file || null;
-        el.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2"><span class="text-[11px] font-bold truncate" data-dm-name>${file ? esc(file.name) : 'No file attached'}</span><span class="flex gap-1 shrink-0"><label class="ts-chip-btn cursor-pointer"><i class="fa-solid fa-paperclip"></i> File<input type="file" class="hidden" accept=".pdf,image/*" data-dm-file></label><button type="button" class="ts-icon-btn" data-dm-del title="Remove this document" aria-label="Remove this document"><i class="fa-solid fa-xmark"></i></button></span></div>
+        el.innerHTML = `<div class="flex items-center justify-between gap-2 mb-2"><span class="text-[11px] font-bold truncate" data-dm-name>${file ? esc(file.name) : 'No file attached'}</span><span class="flex gap-1 shrink-0"><label class="ts-chip-btn cursor-pointer"><i class="fa-solid fa-paperclip"></i> File<input type="file" class="hidden" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp" data-dm-file></label><button type="button" class="ts-icon-btn" data-dm-del title="Remove this document" aria-label="Remove this document"><i class="fa-solid fa-xmark"></i></button></span></div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <select class="ts-input" data-k="type" aria-label="Document type">${DESK.opts(DESK.DOC_TYPES, file ? DocBatch.guess(file.name) : 'Trade License')}</select>
             <input class="ts-input" data-k="number" placeholder="Document number" aria-label="Document number">
@@ -4628,7 +4643,7 @@ const DocBatch = {
     async open(presetClient) {
         const p = UI.dialog({ title: 'Add documents', wide: true,
             html: `<label class="text-xs font-semibold block">Client<select id="dmClient" class="ts-input mt-1">${DESK.clientOpts(presetClient || window.activeClient)}</select></label>
-                <div class="flex flex-wrap gap-2 mt-3"><label class="ts-chip-btn cursor-pointer"><i class="fa-solid fa-upload"></i> Choose several files<input type="file" id="dmFiles" class="hidden" multiple accept=".pdf,image/*"></label><button type="button" class="ts-chip-btn" data-dm-add><i class="fa-solid fa-plus"></i> Add another</button></div>
+                <div class="flex flex-wrap gap-2 mt-3"><label class="ts-chip-btn cursor-pointer"><i class="fa-solid fa-upload"></i> Choose several files<input type="file" id="dmFiles" class="hidden" multiple accept=".pdf,.png,.jpg,.jpeg,.gif,.webp"></label><button type="button" class="ts-chip-btn" data-dm-add><i class="fa-solid fa-plus"></i> Add another</button></div>
                 <p class="text-[11px] text-slate-500 mt-2">One box per document. PDF or image, up to 3 MB each. The type is guessed from the file name, so check it.</p>
                 <div id="dmRows" class="space-y-3 mt-2"></div>`,
             read: root => ({ client: root.querySelector('#dmClient').value, rows: [...root.querySelectorAll('.ts-docrow')].map(el => ({ file: el._file, ...Object.fromEntries([...el.querySelectorAll('[data-k]')].map(i => [i.dataset.k, i.value.trim()])) })) }),
@@ -4913,9 +4928,13 @@ const DocFiles = {
         const d = window.clientDocuments.find(x => x.id === id); if (!d || !d.fileId) return;
         const rec = await DocFiles.get(d.fileId).catch(() => null);
         if (!rec) return UI.toast('The file is not on this device, and the cloud copy could not be reached. Sign in to the cloud, or attach it again.', { type: 'warn', duration: 8000 });
-        const blob = await (await fetch(rec.data)).blob(), url = URL.createObjectURL(blob);
-        const w = window.open(url, '_blank', 'noopener');
-        if (!w) { const a = document.createElement('a'); a.href = url; a.download = rec.name; a.click(); }
+        // A blob URL runs with the app's origin, so only types that cannot carry script open in a tab (an SVG or HTML file could read all data). Anything else downloads.
+        const raw = await (await fetch(rec.data)).blob();
+        const inline = /^(application\/pdf|image\/(png|jpeg|gif|webp))$/.test(raw.type);
+        const url = URL.createObjectURL(inline ? raw : new Blob([raw], { type: 'application/octet-stream' }));
+        const w = inline ? window.open(url, '_blank') : null;
+        if (w) w.opener = null;
+        else { const a = document.createElement('a'); a.href = url; a.download = rec.name || 'document'; a.click(); }
         setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
 };
@@ -5075,7 +5094,7 @@ const Docs = {
                 <label class="text-xs font-semibold">Issue date<input id="dcIssue" type="date" class="ts-input mt-1" value="${esc(d.issue || '')}"></label>
                 <label class="text-xs font-semibold">Expiry date<input id="dcExpiry" type="date" class="ts-input mt-1" value="${esc(d.expiry || '')}"></label>
                 <label class="text-xs font-semibold">Remind me (days before expiry)<input id="dcRemind" type="number" min="1" max="365" class="ts-input mt-1" value="${esc(d.remindDays || DESK.remindDays())}"></label>
-                <label class="text-xs font-semibold">File (PDF or image, up to 3 MB)<input id="dcFile" type="file" accept=".pdf,image/*" class="ts-input mt-1">${d.fileName ? `<span class="text-[10px] text-slate-500">Current: ${esc(d.fileName)}. Choose a file only to replace it.</span>` : ''}</label>
+                <label class="text-xs font-semibold">File (PDF or image, up to 3 MB)<input id="dcFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp" class="ts-input mt-1">${d.fileName ? `<span class="text-[10px] text-slate-500">Current: ${esc(d.fileName)}. Choose a file only to replace it.</span>` : ''}</label>
                 <label class="text-xs font-semibold sm:col-span-2">Notes<textarea id="dcNotes" rows="2" class="ts-input mt-1">${esc(d.notes || '')}</textarea></label>
             </div>`,
             read: root => ({ client: root.querySelector('#dcClient').value, type: root.querySelector('#dcType').value, number: root.querySelector('#dcNo').value.trim(), holder: root.querySelector('#dcHolder').value.trim(), issue: root.querySelector('#dcIssue').value, expiry: root.querySelector('#dcExpiry').value, remind: root.querySelector('#dcRemind').value, notes: root.querySelector('#dcNotes').value.trim(), file: root.querySelector('#dcFile').files[0] || null }),
@@ -5350,9 +5369,10 @@ const Billing = {
         const i = window.paymentLedger.findIndex(p => p.id === id); if (i < 0) return;
         const [p] = window.paymentLedger.splice(i, 1);
         const rep = p.settlementId && (window.savedSettlements || []).find(r => r.id === p.settlementId && r.clientPaidVatId === p.id);
+        const was = rep && { id: rep.clientPaidVatId, fta: rep.vatPaidToFta };
         if (rep) { rep.clientPaidVatId = ''; rep.vatPaidToFta = false; }
         Billing.sync(p.clientName); Audit.log('Deleted payment', Money.aed(p.amount), p.clientName); commit(); App.refresh();
-        UI.toast(`Payment of ${Money.aed(p.amount)} deleted.`, { type: 'info', action: { label: 'Undo', fn: () => { window.paymentLedger.splice(i, 0, p); Billing.sync(p.clientName); commit(); App.refresh(); } } });
+        UI.toast(`Payment of ${Money.aed(p.amount)} deleted.`, { type: 'info', action: { label: 'Undo', fn: () => { window.paymentLedger.splice(i, 0, p); if (rep) { rep.clientPaidVatId = was.id; rep.vatPaidToFta = was.fta; } Billing.sync(p.clientName); commit(); App.refresh(); } } });
     },
     receiptPdf(id) {
         const pay = window.paymentLedger.find(p => p.id === id); if (!pay) return;
@@ -6937,6 +6957,10 @@ const Clients = {
         UI.toast(`${c.name} deactivated.`, { type: 'info', action: { label: 'Undo', fn: () => Clients.setActive(c.id, true) } });
     },
     renameRefs(oldName, name) {
+        if (!oldName) {     // "(blank)" orphans: global suppliers and new-customer requests also have no client, so move only what Data Health counted
+            [window.allInvoices, window.allSalesInvoices, window.savedSettlements || [], window.paymentLedger, window.feeInvoices].forEach(list => list.forEach(r => { if (!r.clientName) r.clientName = name; }));
+            return;
+        }
         window.allInvoices.forEach(r => { if (r.clientName === oldName) r.clientName = name; });
         window.allSalesInvoices.forEach(r => { if (r.clientName === oldName) r.clientName = name; });
         (window.savedSettlements || []).forEach(r => { if (r.clientName === oldName) r.clientName = name; });
@@ -7060,6 +7084,12 @@ const Backup = {
     summary: p => `<table class="ts-mini"><tr><th></th><th>Clients</th><th>Purchases</th><th>Sales</th><th>Reports</th></tr>
         <tr><td>Current</td><td>${window.clientsList.length}</td><td>${window.allInvoices.length}</td><td>${window.allSalesInvoices.length}</td><td>${window.savedSettlements.length}</td></tr>
         <tr><td>Backup</td><td>${(p.clients || []).length}</td><td>${(p.invoices || []).length}</td><td>${(p.sales || []).length}</td><td>${(p.settlements || []).length}</td></tr></table>`,
+    /** Loads a state; if anything fails part-way, the previous data is put back before the error reaches the caller. */
+    applySafely(state) {
+        const snap = State.toObject();
+        try { State.apply(state); Billing.syncAll(); }
+        catch (e) { State.apply(snap); Billing.syncAll(); throw e; }
+    },
     /** Replace (the backup becomes your data) or merge (only new records are added). A restore point always comes first. */
     async restore(parsed, sourceLabel, whenText, allowMerge = true) {
         const problem = Backup.validate(parsed);
@@ -7074,16 +7104,14 @@ const Backup = {
             const ok = await UI.dialog({ title: 'Merge preview', wide: true, html: Merge.summary(plan), buttons: [{ label: 'Cancel', value: false }, { label: 'Merge now', value: true, variant: 'primary' }] });
             if (ok !== true) return false;
             await RestorePoints.create(`Before merging ${sourceLabel}`);
-            State.apply(plan.state);
-            Billing.syncAll();
+            Backup.applySafely(plan.state);
             Audit.log('Merged backup', `${sourceLabel}: ${Object.entries(plan.added).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(', ') || 'nothing new'}`, '');
             commit(); App.refresh(true);
             UI.toast('Backup merged.');
             return true;
         }
         await RestorePoints.create(`Before restoring from ${sourceLabel}`);
-        State.apply(parsed);
-        Billing.syncAll();
+        Backup.applySafely(parsed);
         Audit.log('Restored backup', sourceLabel, '');
         commit();
         App.refresh(true);
@@ -7608,7 +7636,7 @@ const App = {
         Meta.load();
         const had = Local.load();
         const cloud = FirebaseAdapter.readConfig();
-        if (!had && !cloud) { State.seedDemo(); commit(); }
+        if (!had && !State.hasData() && !cloud) { State.seedDemo(); commit(); }      // a damaged clients key must not wipe intact invoices
         else if ((Filing.migrated || State.migrated) && !cloud) {        // device-only: keep the upgraded data. With a cloud database it is saved on the next change, to avoid a false conflict.
             RestorePoints.create('Before upgrade to v' + APP_VERSION).finally(commit);
         }
